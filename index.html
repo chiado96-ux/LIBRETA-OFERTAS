@@ -177,6 +177,10 @@
   .seg button{height:42px;min-width:62px;border:none;background:transparent;font-weight:600;font-variant-numeric:tabular-nums;border-left:1px solid var(--line);color:var(--muted)}
   .seg button:first-child{border-left:none}
   .seg button.on{background:var(--accent);color:#fff}
+  #rpPeriodo{border-radius:12px;overflow:hidden}
+  .menu #rpPeriodo button{height:42px;font-size:13px;min-width:0;border:none;border-left:1px solid var(--line);border-radius:0;background:transparent;padding:0 6px;justify-content:center;text-align:center;line-height:1.1}
+  .menu #rpPeriodo button:first-child{border-left:none}
+  .menu #rpPeriodo button.on{background:var(--accent);color:#fff}
   .extras .rowSup{grid-column:2}
   @media(max-width:700px){.extras .rowSup{grid-column:1}}
   .totals{display:grid;gap:10px}
@@ -438,7 +442,7 @@
       <button class="ghost" data-k="clear">Borrar</button><button>0</button><button class="ghost" data-k="back">⌫</button>
     </div>
     </div>
-    <div class="lfoot">v5.1</div>
+    <div class="lfoot">v5.2</div>
   </div>
 </div>
 <header>
@@ -619,6 +623,13 @@
       <button id="xlDesc">⇩&nbsp; Descargar</button>
       <button id="xlEnviar">📤&nbsp; Descargar y enviar</button>
       <div class="hint" id="xlInfo" style="margin-top:4px"></div>
+      <div class="resh" style="margin-top:14px">Rapport semana</div>
+      <div class="seg" id="rpPeriodo" style="width:100%;display:flex">
+        <button type="button" data-p="esta" class="on" style="flex:1">Esta semana</button><button type="button" data-p="anterior" style="flex:1">Semana anterior</button><button type="button" data-p="todo" style="flex:1">Todo</button>
+      </div>
+      <button id="rpDesc">⇩&nbsp; Descargar RAPPORT SEMANA</button>
+      <button id="rpEnviar">📤&nbsp; Descargar y enviar RAPPORT SEMANA</button>
+      <div class="hint" id="rpInfo"></div>
     </div>
   </div>
 </div>
@@ -806,7 +817,7 @@ let saveTimer=null, sucio=false;
 function save(immediate){
   clearTimeout(saveTimer); sucio=true;
   const run=()=>{ if(!usuario){ sucio=false; return; }
-    try{ const r=fusionar(); localStorage.setItem(KEY, JSON.stringify({ofertas, idx, borradas})); sucio=false; flashSaved();
+    try{ const r=fusionar(); localStorage.setItem(KEY, JSON.stringify({ofertas, idx, borradas})); sucio=false; flashSaved(); refrescarRapport(ofertas[idx]);
       if(r.cambio){ if(r.actual) render(); else $("#counter").textContent=`${idx+1} / ${ofertas.length}`; } }
     catch(e){ toast("⚠️ No se pudo guardar. Haz una copia de seguridad."); } };
   if(immediate) run(); else saveTimer=setTimeout(run, 300);
@@ -1150,6 +1161,60 @@ function abrirResumen(){
 $("#btnResumen").addEventListener("click",abrirResumen);
 
 /* =========================================================
+   RAPPORT SEMANA (registro acumulativo de ofertas enviadas)
+   ========================================================= */
+let rapport=[], RKEY="", rapportBase={};
+const fotoRapport=()=>{ rapportBase={}; rapport.forEach(r=>{ rapportBase[r.id]=JSON.stringify(r); }); };
+function leerRapportAlmacen(){ try{ const r=JSON.parse(localStorage.getItem(RKEY)||"[]"); return Array.isArray(r)? r : []; }catch(e){ return []; } }
+function fusionarRapport(){ if(!usuario||!RKEY) return;
+  const rem=leerRapportAlmacen(); const remMap=new Map(rem.map(r=>[r.id,r])); const locMap=new Map(rapport.map(r=>[r.id,r])); const out=[];
+  new Set([...Object.keys(rapportBase), ...remMap.keys(), ...locMap.keys()]).forEach(id=>{ const b=rapportBase[id], l=locMap.get(id), r=remMap.get(id);
+    const lC = l? JSON.stringify(l)!==b : b!==undefined; const rC = r? JSON.stringify(r)!==b : b!==undefined;
+    if(lC){ if(l) out.push(l); } else if(rC){ if(r) out.push(r); } else if(l) out.push(l); });
+  rapport=out.sort((a,b)=>(a.fecha+a.creado).localeCompare(b.fecha+b.creado));
+}
+function saveRapport(){ try{ fusionarRapport(); localStorage.setItem(RKEY, JSON.stringify(rapport)); fotoRapport(); }catch(e){ toast("⚠️ No se pudo guardar el rapport"); } }
+const importeRapport = o => { const t=calcular(o); return Math.round((t.serv+t.cajas+t.alq)*100)/100; };
+function filaRapport(o, fecha){ return {id:o.id+"_"+fecha, ofertaId:o.id, fecha, cliente:(o.empresa||"").trim(), importe:importeRapport(o),
+  poblacion:(o.poblacion||"").trim(), gestor:(o.gestor||"").trim(), comercial:usuario}; }
+function registrarEnvio(o){ const f=hoyISO(); const nueva=filaRapport(o,f); const i=rapport.findIndex(r=>r.id===nueva.id);
+  if(i>=0) rapport[i]={...rapport[i], ...nueva}; else rapport.push({...nueva, creado:new Date().toISOString()}); saveRapport(); }
+function quitarEnvioHoy(o){ const id=o.id+"_"+hoyISO(); const n=rapport.length; rapport=rapport.filter(r=>r.id!==id); if(rapport.length!==n) saveRapport(); }
+/* si se corrige la oferta el mismo día del envío, la fila de hoy se actualiza */
+function refrescarRapport(o){ if(!o||!o.enviada||!RKEY) return; const id=o.id+"_"+hoyISO(); const i=rapport.findIndex(r=>r.id===id); if(i<0) return;
+  const nueva={...rapport[i], ...filaRapport(o,hoyISO())}; if(JSON.stringify(nueva)!==JSON.stringify(rapport[i])){ rapport[i]=nueva; saveRapport(); } }
+function loadRapport(){ RKEY=KEY+"_rapport"; rapport=leerRapportAlmacen(); fotoRapport();
+  // primera vez: incorporar las ofertas ya marcadas como enviadas que tienen fecha de envío
+  try{ if(!localStorage.getItem(RKEY+"_ini")){ ofertas.forEach(o=>{ if(o.enviada && o.enviadaEl && (o.empresa||"").trim() && !rapport.some(r=>r.id===o.id+"_"+o.enviadaEl))
+      rapport.push({...filaRapport(o,o.enviadaEl), creado:new Date().toISOString()}); }); saveRapport(); localStorage.setItem(RKEY+"_ini","1"); } }catch(e){} }
+/* periodo */
+let rpPeriodo="esta";
+const lunesDe = iso => { const d=new Date(iso+"T00:00"); const w=(d.getDay()+6)%7; d.setDate(d.getDate()-w); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const sumarDias = (iso,n) => { const d=new Date(iso+"T00:00"); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+function filasPeriodo(){ const lun=lunesDe(hoyISO());
+  if(rpPeriodo==="esta") return rapport.filter(r=>r.fecha>=lun && r.fecha<=sumarDias(lun,6));
+  if(rpPeriodo==="anterior"){ const l2=sumarDias(lun,-7); return rapport.filter(r=>r.fecha>=l2 && r.fecha<=sumarDias(l2,6)); }
+  return rapport.slice(); }
+function infoRapport(){ const f=filasPeriodo(); const tot=f.reduce((a,r)=>a+(r.importe||0),0);
+  $("#rpInfo").textContent = f.length? `${f.length} ${f.length===1?"envío":"envíos"} · ${eur(tot)} al mes` : "No hay envíos en ese periodo."; }
+$("#rpPeriodo").addEventListener("click",e=>{ const b=e.target.closest("[data-p]"); if(!b) return; rpPeriodo=b.dataset.p; document.querySelectorAll("#rpPeriodo button").forEach(x=>x.classList.toggle("on",x===b)); infoRapport(); });
+async function exportarRapport(modo){
+  fusionarRapport();
+  const f=filasPeriodo().sort((a,b)=>(a.fecha+a.creado).localeCompare(b.fecha+b.creado));
+  if(!f.length){ toast("No hay envíos en ese periodo"); return; }
+  const filas=[["Fecha","Nombre cliente","Potencial","Importe (€/mes)","Población","Industrial / Especial","Gestor","","Comercial"]];
+  f.forEach(r=>filas.push([{d:r.fecha}, r.cliente, "SI", r.importe, r.poblacion, "INDUSTRIAL", r.gestor, "", r.comercial]));
+  const bytes=buildXLSX([{name:"RAPPORT SEMANA",rows:filas}]);
+  const mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  const nombre=`RAPPORT SEMANA - ${usuario} - ${new Date().toLocaleDateString("es-ES").replace(/\//g,"-")}.xlsx`;
+  close("#mExcel"); const blob=descargar(nombre, bytes, mime);
+  toast(`Rapport: ${f.length} ${f.length===1?"envío":"envíos"}`);
+  if(modo==="enviar") setTimeout(()=>compartirArchivo(nombre, blob, mime), 500);
+}
+$("#rpDesc").addEventListener("click",()=>exportarRapport("descargar"));
+$("#rpEnviar").addEventListener("click",()=>exportarRapport("enviar"));
+
+/* =========================================================
    EXPORTAR A EXCEL (sin librerías externas: funciona sin internet)
    ========================================================= */
 /* === Generador XLSX sin dependencias (ZIP store + XML) === */
@@ -1272,7 +1337,7 @@ async function exportarExcel(modo){
 let fotosPorOferta={};
 $("#btnExcel").addEventListener("click",()=>{ close("#mMenu");
   $("#xlInfo").textContent=`${ofertas.length} ${ofertas.length===1?"oferta":"ofertas"} de ${usuario}. «Descargar y enviar» abre el menú para mandarlo por Outlook, Gmail o WhatsApp con el archivo adjunto.`;
-  open("#mExcel"); });
+  fusionarRapport(); infoRapport(); open("#mExcel"); });
 async function lanzarExcel(modo){
   close("#mExcel"); fotosPorOferta={};
   try{ const fs=await FDB.porUsuario(); fs.forEach(f=>{ fotosPorOferta[f.ofertaId]=(fotosPorOferta[f.ofertaId]||0)+1; }); }catch(e){}
@@ -1288,7 +1353,7 @@ $("#btnMenu").addEventListener("click",()=>open("#mMenu"));
 $("#btnDup").addEventListener("click",()=>{ const c=JSON.parse(JSON.stringify(ofertas[idx])); c.id=nuevaOferta().id; c.creada=c.modificada=new Date().toISOString(); c.empresa=c.empresa? c.empresa+" (copia)":""; ofertas.splice(idx+1,0,c); close("#mMenu"); go(idx+1,1); toast("Oferta duplicada"); });
 $("#btnExport").addEventListener("click",async()=>{
   let fotos=[]; try{ fotos=await FDB.porUsuario(); }catch(e){}
-  const data=JSON.stringify({version:3, exportado:new Date().toISOString(), usuario, ofertas, fotos, avisos});
+  fusionarRapport(); const data=JSON.stringify({version:4, exportado:new Date().toISOString(), usuario, ofertas, fotos, avisos, rapport});
   const blob=new Blob([data],{type:"application/json"}); const name=`libreta-ofertas-${usuario}-${new Date().toISOString().slice(0,10)}.json`;
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000);
   close("#mMenu"); toast(`${ofertas.length} ofertas exportadas`);
@@ -1300,6 +1365,7 @@ $("#fileImport").addEventListener("change",e=>{
       inc.forEach(o=>{ if(o&&o.id) revividas.add(o.id); }); borradas=borradas.filter(id=>!revividas.has(id));
       const ids=new Set(ofertas.map(o=>o.id)); let n=0; inc.forEach(o=>{ if(o&&o.id&&!ids.has(o.id)){ ofertas.push(migrar(o)); n++; } });
       if(ofertas.length===1 && !ofertas[0].empresa && n) { ofertas.shift(); }
+      if(Array.isArray(d.rapport)){ const ids=new Set(rapport.map(r=>r.id)); d.rapport.forEach(r=>{ if(r&&r.id&&!ids.has(r.id)) rapport.push(r); }); saveRapport(); }
       if(Array.isArray(d.avisos)){ const ids=new Set(avisos.map(a=>a.id)); d.avisos.forEach(a=>{ if(a&&a.id&&!ids.has(a.id)) avisos.push(a); }); saveAvisos(); }
       if(Array.isArray(d.fotos)){ d.fotos.forEach(f=>{ if(f&&f.id&&f.data) FDB.put({...f, usuario}).catch(()=>{}); }); }
       idx=Math.max(0,ofertas.length-1); render(); save(true); close("#mMenu"); toast(`${n} ofertas añadidas${Array.isArray(d.fotos)&&d.fotos.length?` · ${d.fotos.length} fotos`:""}`); }
@@ -1338,6 +1404,7 @@ $("#dupAviso").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"
 function renderFondo(){ const o=ofertas[idx]; document.body.classList.toggle("est-no",o.estado==="no"); document.body.classList.toggle("est-bloq",o.estado==="bloq"); document.body.classList.toggle("est-enviada",!!o.enviada && o.estado!=="no" && o.estado!=="bloq"); }
 function renderEmpresaTipo(){ const o=ofertas[idx]; renderFondo(); $("#empDicimo").classList.toggle("on",o.empresaTipo==="DICIMO"); $("#empRverd").classList.toggle("on",o.empresaTipo==="RVERD"); $("#btnEnviada").classList.toggle("on",!!o.enviada); }
 $("#btnEnviada").addEventListener("click",()=>{ const o=ofertas[idx]; o.enviada=!o.enviada; o.enviadaEl=o.enviada? hoyISO() : null; touch(); renderEmpresaTipo(); save();
+  if(o.enviada) registrarEnvio(o); else quitarEnvioHoy(o);
   if(!o.enviada){ toast("Desmarcada: oferta no enviada"); return; }
   const yaHay = avisos.some(a=>!a.hecho && a.ofertaId===o.id);
   if(yaHay){ toast("Marcada como enviada al cliente"); return; }
@@ -1566,8 +1633,8 @@ $("#pad").addEventListener("click",e=>{
   if(pin.length===4){ const u=USUARIOS.find(x=>x.nombre===selUser); if(u && u.pin===pin){ entrar(u.nombre); } else { const d=$("#dots"); d.classList.add("err"); setTimeout(()=>{ d.classList.remove("err"); pin=""; renderDots(); },450); } }
 });
 function entrar(nombre){ usuario=nombre; KEY="libreta_ofertas_v1_"+nombre; try{ sessionStorage.setItem("libreta_usuario",nombre); }catch(e){}
-  $("#who").textContent=nombre; $("#login").classList.add("hidden"); pin=""; renderDots(); load(); loadAvisos(); render(); renderBadge(); setTimeout(comprobarAvisos,800); }
-function salir(){ save(true); document.body.classList.remove("est-no","est-enviada"); $("#banner").classList.remove("on"); bannerAviso=null; avisos=[]; renderBadge(); usuario=null; try{ sessionStorage.removeItem("libreta_usuario"); }catch(e){} selUser=null; pin=""; renderUsers(); renderDots(); $("#login").classList.remove("hidden"); }
+  $("#who").textContent=nombre; $("#login").classList.add("hidden"); pin=""; renderDots(); load(); loadAvisos(); loadRapport(); render(); renderBadge(); setTimeout(comprobarAvisos,800); }
+function salir(){ save(true); rapport=[]; RKEY=""; document.body.classList.remove("est-no","est-enviada"); $("#banner").classList.remove("on"); bannerAviso=null; avisos=[]; renderBadge(); usuario=null; try{ sessionStorage.removeItem("libreta_usuario"); }catch(e){} selUser=null; pin=""; renderUsers(); renderDots(); $("#login").classList.remove("hidden"); }
 $("#btnLogout").addEventListener("click",()=>{ close("#mMenu"); salir(); });
 
 /* Altura real de la cabecera fija -> variable CSS */
@@ -1582,6 +1649,7 @@ window.addEventListener("pagehide",()=>{ if(sucio) save(true); });
 document.addEventListener("visibilitychange",()=>{ if(document.hidden){ if(sucio) save(true); } else if(usuario){ const r=fusionar(); if(r.cambio){ if(!document.activeElement || !document.activeElement.matches("input,textarea,select")) render(); else $("#counter").textContent=`${idx+1} / ${ofertas.length}`; } fusionarAvisos(); renderBadge(); } });
 window.addEventListener("storage",e=>{ if(!usuario) return;
   if(e.key===KEY){ const r=fusionar(); if(r.cambio){ if(r.actual && (!document.activeElement || !document.activeElement.matches("input,textarea,select"))) render(); else $("#counter").textContent=`${idx+1} / ${ofertas.length}`; } }
+  if(e.key===RKEY){ fusionarRapport(); fotoRapport(); }
   if(e.key===AKEY){ fusionarAvisos(); renderBadge(); if($("#mAvisos").classList.contains("open")) renderAvisos(); } });
 if("serviceWorker" in navigator){
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{ reg.update().catch(()=>{}); }).catch(()=>{});
