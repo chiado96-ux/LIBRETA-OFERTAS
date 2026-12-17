@@ -155,6 +155,41 @@ async function nueva(b, opts = {}) {
     ok(d.suggestedFilename() === 'RAPPORT SEMANA - JOSE - 2026.xlsx', 'descarga de 2026: ' + d.suggestedFilename());
     ok(errs.length === 0, 'sin errores JS'); await ctx.close(); }
 
+  console.log('— Campana: un solo aviso al día');
+  { const ctx = await b.newContext({ viewport: { width: 1100, height: 950 } }); const p = await ctx.newPage(); const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.clock.install({ time: new Date('2027-01-11T09:00:00') });
+    await p.addInitScript(() => { window.__sonidos = 0; });
+    await p.goto(URL);
+    await p.evaluate(() => { localStorage.setItem('libreta_ofertas_v1_JOSE', JSON.stringify({ ofertas: [{ id: 'o1', empresa: 'TALLERES PUIG', creada: '2027-01-01T10:00:00Z', modificada: '2027-01-01T10:00:00Z', lineas: [] }], idx: 0 }));
+      localStorage.setItem('libreta_ofertas_v1_JOSE_avisos', JSON.stringify([
+        { id: 'a1', texto: 'Llamar a TALLERES PUIG', fecha: '2027-01-11', hora: '', ofertaId: 'o1', creado: '2027-01-01T10:00:00Z', hecho: false, avisado: false },
+        { id: 'a2', texto: 'Visitar a BODEGAS RIU', fecha: '2027-01-10', hora: '', ofertaId: null, creado: '2027-01-02T10:00:00Z', hecho: false, avisado: false },
+        { id: 'a3', texto: 'Enviar oferta a METALES', fecha: '2027-01-11', hora: '08:30', ofertaId: null, creado: '2027-01-03T10:00:00Z', hecho: false, avisado: false },
+        { id: 'a4', texto: 'Seguimiento de ROSES', fecha: '2027-01-11', hora: '16:00', ofertaId: null, creado: '2027-01-04T10:00:00Z', hecho: false, avisado: false },
+        { id: 'a5', texto: 'Llamar a MAÑANA SL', fecha: '2027-01-12', hora: '', ofertaId: null, creado: '2027-01-05T10:00:00Z', hecho: false, avisado: false }])); });
+    const contar = async () => p.evaluate(() => window.__sonidos);
+    const abrir = async () => { await p.reload(); await p.evaluate(() => { const o = sonar; sonar = () => { window.__sonidos++; }; }); await entrar(p); await p.waitForTimeout(1200); };
+    await abrir();
+    ok(await p.locator('#banner').isVisible(), 'al abrir con avisos pendientes sale el aviso');
+    ok((await p.textContent('#bTxt')).trim() === 'Tienes 3 avisos para hoy', 'agrupa los 3 vencidos: ' + (await p.textContent('#bTxt')).trim());
+    ok((await p.textContent('#bSub')).includes('Visitar a BODEGAS RIU'), 'incluye el atrasado de ayer');
+    ok(await contar() === 1, 'suena una sola vez');
+    await p.click('#bVer'); await p.waitForTimeout(200);
+    ok(await p.locator('#mAvisos').isVisible() && (await p.locator('#alist .aviso.due').count()) === 3, 'Ver avisos muestra los 3 juntos');
+    await p.click('#mAvisos [data-close]');
+    await abrir(); await abrir();
+    ok(!(await p.locator('#banner').isVisible()) && await contar() === 0, 'al volver a abrir el mismo día no suena ni sale');
+    ok((await p.textContent('#badge')).trim() === '3', 'la campana sigue en rojo con 3');
+    await p.clock.runFor(8 * 3600 * 1000); await p.evaluate(() => comprobarAvisos()); await p.waitForTimeout(200);
+    ok((await p.textContent('#badge')).trim() === '4' && !(await p.locator('#banner').isVisible()), 'el aviso de las 16:00 sube el contador sin volver a sonar');
+    const p2 = await ctx.newPage(); await p2.goto(URL); await p2.evaluate(() => { sonar = () => { window.__s2 = (window.__s2 || 0) + 1; }; }); await entrar(p2); await p2.waitForTimeout(1200);
+    ok(!(await p2.locator('#banner').isVisible()), 'otra copia abierta de la app no vuelve a sonar'); await p2.close();
+    await p.clock.setSystemTime(new Date('2027-01-12T09:00:00')); await abrir();
+    ok(await p.locator('#banner').isVisible() && await contar() === 1, 'al día siguiente vuelve a sonar una vez');
+    ok((await p.textContent('#bTxt')).trim() === 'Tienes 5 avisos para hoy', 'con todos los pendientes: ' + (await p.textContent('#bTxt')).trim());
+    ok(errs.length === 0, 'sin errores JS ' + errs.join(' | ')); await ctx.close(); }
+
   console.log('— Todos los controles (prueba de humo)');
   { const { ctx, p, errs } = await nueva(b); await entrar(p);
     await p.fill('#empresa', 'HUMO SL'); await p.fill('#email', 'a@b.com'); await p.fill('#telefono', '972520011');
@@ -173,7 +208,7 @@ async function nueva(b, opts = {}) {
       await p.click('#estBloq'); });
     await paso('empresa y gestión NP', async () => { await p.click('#empDicimo'); await p.click('#seg [data-v="20"]'); });
     await paso('fotos', async () => { await p.setInputFiles('#fGal', [FOTO]); await p.waitForTimeout(600); await p.click('.foto'); await p.click('#mFoto [data-close]'); });
-    await paso('campana', async () => { await p.click('#btnBell'); await p.fill('#aTxt', 'x'); await p.uncheck('#aCal'); await p.click('#aAdd'); await p.click('#mAvisos [data-close]'); });
+    await paso('campana', async () => { if (await p.locator('#banner').isVisible()) await p.click('#bOk'); await p.click('#btnBell'); await p.fill('#aTxt', 'x'); await p.uncheck('#aCal'); await p.click('#aAdd'); await p.click('#mAvisos [data-close]'); });
     await paso('lupa', async () => { await p.click('#btnSearch'); await p.click('#fEstado [data-e="enviadas"]'); await p.click('#fLimpiar'); await p.click('#mSearch [data-close]'); });
     await paso('resumen', async () => { await p.click('#btnMenu'); await p.click('#btnResumen'); await p.click('#mResumen [data-close]'); });
     await paso('ver todas', async () => { await p.click('#btnMenu'); await p.click('#btnTodas'); await p.click('#mTodas [data-close]'); });

@@ -333,6 +333,7 @@
   .banner .t b{display:block}
   .banner .t span{font-size:13px;color:var(--muted)}
   .banner button{height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fbfbfa;font-weight:500}
+  @media(max-width:520px){ .banner{flex-wrap:wrap} .banner .t{flex:1 1 100%} .banner button{flex:1} }
   .banner button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
   /* ---------- Modales ---------- */
   .modal{position:fixed;inset:0;z-index:90;background:rgba(27,31,29,.35);display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 16px 16px}
@@ -508,7 +509,7 @@
       <button class="ghost" data-k="clear">Borrar</button><button>0</button><button class="ghost" data-k="back">⌫</button>
     </div>
     </div>
-    <div class="lfoot">v5.4</div>
+    <div class="lfoot">v5.5</div>
   </div>
 </div>
 <header>
@@ -668,7 +669,7 @@
 
 <div class="banner" id="banner">
   <div class="t"><b id="bTxt"></b><span id="bSub"></span></div>
-  <button id="bVer">Ver</button><button class="primary" id="bOk">Hecho</button>
+  <button id="bOk">Cerrar</button><button class="primary" id="bVer">Ver avisos</button>
 </div>
 
 <!-- Elegir app de correo -->
@@ -1779,12 +1780,20 @@ function prepararAudio(){ try{ if(!audioCtx){ audioCtx=new (window.AudioContext|
 function sonar(){ try{ if(!audioCtx) return; const t=audioCtx.currentTime; [0,0.25,0.5].forEach((d,i)=>{ const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type="sine"; o.frequency.value=i===2?1046:880; g.gain.setValueAtTime(0.0001,t+d); g.gain.exponentialRampToValueAtTime(0.4,t+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.2); o.connect(g).connect(audioCtx.destination); o.start(t+d); o.stop(t+d+0.22); }); }catch(e){} }
 document.addEventListener("touchend",prepararAudio,{passive:true}); document.addEventListener("click",prepararAudio);
 /* Comprobación periódica: banner al vencer */
-let bannerAviso=null;
+/* Aviso diario: suena UNA vez al día y agrupa todos los avisos pendientes (no uno por aviso, ni al abrir otra vez) */
+const claveSonado=()=>KEY+"_avisoDia";
 function comprobarAvisos(){ if(!usuario) return; renderBadge(); if($("#banner").classList.contains("on")) return;
-  const a=avisos.find(x=>vencido(x)&&!x.avisado); if(!a) return; bannerAviso=a; a.avisado=true; saveAvisos();
-  const o=ofertas.find(x=>x.id===a.ofertaId); $("#bTxt").textContent=a.texto; $("#bSub").textContent=fFecha(a)+(o&&o.empresa?" · "+o.empresa:""); $("#banner").classList.add("on"); sonar(); if(navigator.vibrate) navigator.vibrate([200,100,200]); }
-$("#bOk").addEventListener("click",()=>{ if(bannerAviso){ bannerAviso.hecho=true; saveAvisos(); } $("#banner").classList.remove("on"); bannerAviso=null; setTimeout(comprobarAvisos,300); });
-$("#bVer").addEventListener("click",()=>{ $("#banner").classList.remove("on"); bannerAviso=null; abrirAvisos(); });
+  const pend=avisos.filter(vencido); if(!pend.length) return;
+  const hoy=hoyISO(); let ult=null; try{ ult=localStorage.getItem(claveSonado()); }catch(e){}
+  if(ult===hoy) return;                                   // ya ha sonado hoy: solo queda la campana en rojo
+  try{ localStorage.setItem(claveSonado(), hoy); }catch(e){}   // se marca antes de sonar (evita que suene en otra copia abierta)
+  pend.forEach(a=>{ a.avisado=true; }); saveAvisos();
+  const n=pend.length; const orden=pend.slice().sort((x,y)=>(x.fecha+(x.hora||"")).localeCompare(y.fecha+(y.hora||"")));
+  $("#bTxt").textContent = n===1? "Tienes 1 aviso para hoy" : `Tienes ${n} avisos para hoy`;
+  $("#bSub").textContent = orden.slice(0,3).map(a=>a.texto).join(" · ") + (n>3? ` · y ${n-3} más` : "");
+  $("#banner").classList.add("on"); sonar(); if(navigator.vibrate) navigator.vibrate([200,100,200]); }
+$("#bOk").addEventListener("click",()=>{ $("#banner").classList.remove("on"); });
+$("#bVer").addEventListener("click",()=>{ $("#banner").classList.remove("on"); abrirAvisos(); });
 setInterval(comprobarAvisos, 60000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) comprobarAvisos(); });
 
@@ -1813,7 +1822,7 @@ $("#pad").addEventListener("click",e=>{
 });
 function entrar(nombre){ usuario=nombre; KEY="libreta_ofertas_v1_"+nombre; try{ sessionStorage.setItem("libreta_usuario",nombre); }catch(e){}
   $("#who").textContent=nombre; $("#login").classList.add("hidden"); pin=""; renderDots(); load(); loadAvisos(); loadRapport(); render(); renderBadge(); setTimeout(comprobarAvisos,800); }
-function salir(){ save(true); rapport=[]; RKEY=""; document.body.classList.remove("est-no","est-enviada"); $("#banner").classList.remove("on"); bannerAviso=null; avisos=[]; renderBadge(); usuario=null; try{ sessionStorage.removeItem("libreta_usuario"); }catch(e){} selUser=null; pin=""; renderUsers(); renderDots(); $("#login").classList.remove("hidden"); }
+function salir(){ save(true); rapport=[]; RKEY=""; document.body.classList.remove("est-no","est-enviada"); $("#banner").classList.remove("on"); avisos=[]; renderBadge(); usuario=null; try{ sessionStorage.removeItem("libreta_usuario"); }catch(e){} selUser=null; pin=""; renderUsers(); renderDots(); $("#login").classList.remove("hidden"); }
 $("#btnLogout").addEventListener("click",()=>{ close("#mMenu"); salir(); });
 
 /* Altura real de la cabecera fija -> variable CSS */
