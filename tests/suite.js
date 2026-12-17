@@ -1,0 +1,168 @@
+/* Batería de pruebas de la Libreta de Ofertas.
+   Uso: node tests/suite.js   (desde la carpeta del proyecto; necesita playwright)
+   Falla (código 1) si cualquier comprobación no se cumple o si hay un error de JavaScript. */
+const { chromium, devices } = require('playwright');
+const path = require('path');
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const FOTO = path.resolve(__dirname, 'fixtures', 'foto.png');
+
+let fallos = 0;
+const ok = (cond, msg) => { console.log((cond ? '  ✓ ' : '  ✗ ') + msg); if (!cond) fallos++; };
+
+async function entrar(p, u = 'JOSE', pin = '5555') {
+  if (await p.locator('#login').isVisible()) {
+    await p.click(`#users [data-u="${u}"]`);
+    for (const k of pin) await p.click(`#pad button:text-is("${k}")`);
+  }
+  await p.waitForTimeout(300);
+}
+async function nueva(b, opts = {}) {
+  const ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1100, height: 950 }, ...opts });
+  const p = await ctx.newPage(); const errs = [];
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.goto(URL); return { ctx, p, errs };
+}
+
+(async () => {
+  const b = await chromium.launch();
+
+  console.log('— Cálculo de precios');
+  { const { ctx, p, errs } = await nueva(b); await entrar(p);
+    await p.fill('#empresa', 'CALCULO SL');
+    const u = p.locator('.line [data-f="uds"]').first(), pr = p.locator('.line [data-f="precio"]').first();
+    await u.click(); await u.type('1'); await pr.click(); await pr.type('22'); await p.click('#empresa');
+    await p.selectOption('.line [data-f="frec"]', 'SEMANAL'); await p.selectOption('.line [data-f="nsem"]', '2');
+    await p.click('#btnAddLine');
+    const l2 = p.locator('.line').nth(1);
+    await l2.locator('[data-f="uds"]').click(); await l2.locator('[data-f="uds"]').type('3');
+    await l2.locator('[data-f="precio"]').click(); await l2.locator('[data-f="precio"]').type('10'); await p.click('#empresa');
+    await l2.locator('[data-f="frec"]').selectOption('QUINCENAL');
+    await p.fill('#alquiler', '5'); await p.dispatchEvent('#alquiler', 'blur');
+    ok((await p.textContent('#tServ')).trim() === '249,20 €', 'servicios 1×22×8,6 + 3×10×2 = 249,20 €');
+    ok((await p.textContent('#tAlq')).trim() === '20,00 €', 'alquiler 4 × 5 = 20 €');
+    await p.click('#segHoja [data-h="5.95"]');
+    ok((await p.textContent('#tHoja')).trim() === '5,95 €', 'hoja de seguimiento 5,95 €');
+    await p.click('#segHoja [data-h="1.29"]');
+    ok((await p.textContent('#tHoja')).trim() === '1,29 €', 'hoja de seguimiento 1,29 €');
+    await p.click('#seg [data-v="40"]');
+    ok((await p.textContent('#tTotal')).trim() === '310,49 €', 'total 249,20 + 20 + 1,29 + 40 = 310,49 €');
+    await p.click('#segHoja [data-h="0"]');
+    ok((await p.textContent('#tHoja')).trim() === '0,00 €', 'hoja de seguimiento desactivada');
+    await p.reload(); await p.waitForTimeout(400);
+    ok((await p.textContent('#tTotal')).trim() === '309,20 €', 'el total se conserva al reabrir');
+    ok(errs.length === 0, 'sin errores JS ' + (errs.join(' | ')));
+    await ctx.close(); }
+
+  console.log('— Hoja de seguimiento en ofertas antiguas');
+  { const { ctx, p, errs } = await nueva(b);
+    await p.evaluate(() => localStorage.setItem('libreta_ofertas_v1_JOSE', JSON.stringify({ ofertas: [{ id: 'old', creada: '2026-11-01T10:00:00Z', modificada: '2026-11-01T10:00:00Z', empresa: 'ANTIGUA', lineas: [{ uds: 1, cont: '1100', residuo: 'BANAL', frec: 'MENSUAL', nsem: 1, precio: '10,00' }], alquiler: '', hoja: true }], idx: 0 })));
+    await p.reload(); await entrar(p);
+    ok((await p.textContent('#tHoja')).trim() === '5,95 €', 'una oferta antigua con hoja sigue a 5,95 €');
+    ok(await p.locator('#segHoja [data-h="5.95"]').evaluate(e => e.classList.contains('on')), 'el selector muestra 5,95 €');
+    ok(errs.length === 0, 'sin errores JS'); await ctx.close(); }
+
+  console.log('— Datos de cliente, scrap y búsqueda');
+  { const { ctx, p, errs } = await nueva(b); await entrar(p);
+    await p.fill('#empresa', 'SCRAP SL'); await p.fill('#cp', '17470'); await p.fill('#poblacion', 'Sant Pere');
+    ok(await p.locator('#scrapEmpresa').isDisabled(), 'empresa de scrap bloqueada hasta activar scrap');
+    await p.check('#scrap'); ok(!(await p.locator('#scrapEmpresa').isDisabled()), 'al activar scrap se puede escribir la empresa');
+    await p.fill('#scrapEmpresa', 'HIERROS PUIG');
+    await p.click('#btnNew'); await p.fill('#empresa', 'SIN SCRAP SL'); await p.fill('#cp', '17470');
+    await p.click('#btnSearch');
+    const nombres = async () => (await p.locator('#results li .n').allTextContents()).filter((_, i) => i % 2 === 0).map(s => s.trim().split(/\s+(✓|✕|🔒|♻)/)[0]);
+    await p.click('#fScrap'); let n = await nombres();
+    ok(n.length === 1 && n[0].startsWith('SCRAP SL'), 'filtro scrap: ' + JSON.stringify(n));
+    await p.fill('#q', '17470'); n = await nombres(); ok(n.length === 1, 'scrap + CP combinados: ' + JSON.stringify(n));
+    await p.fill('#q', 'hierros'); n = await nombres(); ok(n.length === 1, 'busca por empresa de scrap');
+    await p.click('#fLimpiar'); n = await nombres(); ok(n.length === 2, 'limpiar quita el filtro scrap');
+    await p.click('#mSearch [data-close]');
+    await p.reload(); await p.waitForTimeout(400);
+    await p.evaluate(() => { idx = ofertas.findIndex(o => o.empresa === 'SCRAP SL'); render(); });
+    ok(await p.isChecked('#scrap') && (await p.inputValue('#scrapEmpresa')) === 'HIERROS PUIG', 'scrap se conserva al reabrir');
+    ok(errs.length === 0, 'sin errores JS'); await ctx.close(); }
+
+  console.log('— Botón ir a la última');
+  { const { ctx, p, errs } = await nueva(b); await entrar(p);
+    for (const n of ['A', 'B', 'C', 'D']) { if (n !== 'A') await p.click('#btnNew'); await p.fill('#empresa', n); }
+    await p.evaluate(() => { idx = 0; render(); });
+    ok((await p.textContent('#counter')).trim() === '1 / 4', 'empieza en la primera');
+    await p.click('#btnLast'); await p.waitForTimeout(250);
+    ok((await p.textContent('#counter')).trim() === '4 / 4' && (await p.inputValue('#empresa')) === 'D', 'salta directamente a la última');
+    ok(await p.locator('#btnLast').isDisabled(), 'el botón se desactiva en la última');
+    ok(errs.length === 0, 'sin errores JS'); await ctx.close(); }
+
+  console.log('— Barra superior en todos los anchos');
+  { for (const w of [320, 360, 375, 390, 412, 430, 480, 600, 768, 820, 1024, 1280]) {
+      const { ctx, p } = await nueva(b, { viewport: { width: w, height: 740 } }); await entrar(p, 'MARI CARMEN', '4444');
+      await p.fill('#empresa', 'TRANSPORTES Y EXCAVACIONES EMPORDA SL'); await p.click('#estNo'); await p.click('#btnEnviada');
+      const r = await p.evaluate(() => { const ids = ['btnPrev', 'counter', 'btnNext', 'btnLast', 'btnBell', 'btnSearch', 'btnMenu', 'btnNew'];
+        const falta = ids.filter(i => { const b = document.getElementById(i).getBoundingClientRect(); return !(b.width > 0 && b.left >= -0.5 && b.right <= innerWidth + 0.5); });
+        const bar = document.querySelector('.bar'); return { falta, ib: Math.round(document.getElementById('btnNew').getBoundingClientRect().width), desborda: bar.scrollWidth > bar.clientWidth + 1 }; });
+      ok(!r.falta.length && !r.desborda && r.ib >= 30, `${w}px: todos los botones visibles (icono ${r.ib}px)${r.falta.length ? ' faltan ' + r.falta : ''}`);
+      await ctx.close(); } }
+
+  console.log('— Enviar y recibir de un compañero');
+  { const { ctx, p, errs } = await nueva(b); await entrar(p);
+    await p.fill('#empresa', 'CLIENTE COMPARTIDO'); await p.fill('#gestor', 'CESPA'); await p.fill('#obsNew', 'nota de Jose'); await p.click('#obsAdd');
+    await p.setInputFiles('#fGal', [FOTO]); await p.waitForTimeout(700);
+    await p.click('#btnNew'); await p.fill('#empresa', 'OTRO CLIENTE');
+    await p.evaluate(() => { idx = 0; render(); });
+    await p.evaluate(() => { window._f = null; navigator.canShare = d => !!(d && d.files && d.files[0].name.endsWith('.json')); navigator.share = async d => { window._f = { n: d.files[0].name, t: await d.files[0].text() }; }; });
+    await p.click('#btnMenu'); await p.click('#btnCompa'); await p.waitForTimeout(150);
+    const lista = await p.locator('#cpLista button').allTextContents();
+    ok(lista.length === 16 && !lista.includes('JOSE') && !lista.includes('JAVIER'), `lista de compañeros sin ti ni JAVIER (${lista.length})`);
+    await p.click('#cpLista [data-u="MERY"]'); await p.waitForTimeout(500);
+    const env = await p.evaluate(() => window._f);
+    ok(env && env.n.startsWith('Para MERY de JOSE - CLIENTE COMPARTIDO'), 'archivo de una oferta: ' + (env && env.n));
+    const d1 = JSON.parse(env.t); ok(d1.ofertas.length === 1 && d1.fotos.length === 1, 'contiene la oferta y su foto');
+    require('fs').writeFileSync('/tmp/para-mery.json', env.t);
+    await p.click('#btnMenu'); await p.click('#btnCompa'); await p.click('#cpQue [data-q="libreta"]'); await p.click('#cpLista [data-u="SERGI"]'); await p.waitForTimeout(500);
+    const env2 = await p.evaluate(() => window._f); ok(env2 && JSON.parse(env2.t).ofertas.length === 2, 'libreta completa: 2 ofertas');
+    // MERY recibe
+    await p.click('#btnMenu'); await p.click('#btnLogout'); await p.waitForTimeout(200); await entrar(p, 'MERY', '1111');
+    await p.click('#btnMenu'); { const fc = p.waitForEvent('filechooser'); await p.click('#btnRecibir'); await (await fc).setFiles('/tmp/para-mery.json'); } await p.waitForTimeout(900);
+    ok((await p.inputValue('#empresa')) === 'CLIENTE COMPARTIDO', 'MERY tiene la oferta abierta');
+    ok((await p.evaluate(() => ofertas.length)) === 1, 'la hoja en blanco inicial se descarta');
+    ok((await p.textContent('#entradas')).includes('Oferta recibida de JOSE'), 'queda anotado de quién la recibió');
+    ok((await p.inputValue('#gestor')) === 'CESPA' && (await p.textContent('#entradas')).includes('nota de Jose'), 'conserva gestor y observaciones');
+    ok((await p.locator('.foto').count()) === 1, 'llega la foto');
+    await p.click('#btnMenu'); { const fc = p.waitForEvent('filechooser'); await p.click('#btnRecibir'); await (await fc).setFiles('/tmp/para-mery.json'); } await p.waitForTimeout(600);
+    ok((await p.evaluate(() => ofertas.length)) === 1, 'recibirla dos veces no la duplica');
+    // JOSE no ha perdido nada
+    await p.click('#btnMenu'); await p.click('#btnLogout'); await p.waitForTimeout(200); await entrar(p);
+    ok((await p.evaluate(() => ofertas.map(o => o.empresa).join(','))) === 'CLIENTE COMPARTIDO,OTRO CLIENTE', 'la libreta de JOSE sigue intacta');
+    ok(errs.length === 0, 'sin errores JS ' + errs.join(' | ')); await ctx.close(); }
+
+  console.log('— Todos los controles (prueba de humo)');
+  { const { ctx, p, errs } = await nueva(b); await entrar(p);
+    await p.fill('#empresa', 'HUMO SL'); await p.fill('#email', 'a@b.com'); await p.fill('#telefono', '972520011');
+    await p.fill('#calle', 'Mar'); await p.fill('#cp', '17470'); await p.fill('#poblacion', 'Sant Pere');
+    const paso = async (n, f) => { const antes = errs.length; let e = null; try { await f(); } catch (x) { e = x.message.split('\n')[0]; } ok(!e && errs.length === antes, n + (e ? ': ' + e : '')); };
+    await paso('correo', async () => { await p.click('#mailto'); if (!await p.locator('#mMail').isVisible()) throw new Error('no abre'); await p.click('#mMail [data-close]'); });
+    await paso('llamar', async () => { if (!(await p.getAttribute('#llamar', 'href')).startsWith('tel:')) throw new Error('sin tel'); });
+    await paso('mapas', async () => { if (!(await p.getAttribute('#mapa', 'href')).includes('google.com/maps')) throw new Error('sin mapa'); await p.check('#mismaDir'); if (!(await p.getAttribute('#mapaF', 'href')).includes('google.com/maps')) throw new Error('sin mapa fiscal'); });
+    await paso('contenedor', async () => { await p.click('.contbtn'); await p.click('.pick[data-res="PLASTICO"]'); });
+    await paso('observación', async () => { await p.fill('#obsNew', 'x'); await p.click('#obsAdd'); });
+    await paso('estados y colores', async () => {
+      await p.click('#btnEnviada'); if (!await p.evaluate(() => document.body.classList.contains('est-enviada'))) throw new Error('enviada sin verde');
+      await p.click('#estSi'); if (!await p.evaluate(() => document.body.classList.contains('est-enviada'))) throw new Error('interesado+enviada sin verde');
+      await p.click('#estNo'); if (!await p.evaluate(() => document.body.classList.contains('est-no'))) throw new Error('no interesado sin rojo');
+      await p.click('#estBloq'); if (!await p.evaluate(() => document.body.classList.contains('est-bloq'))) throw new Error('bloqueado sin amarillo');
+      await p.click('#estBloq'); });
+    await paso('empresa y gestión NP', async () => { await p.click('#empDicimo'); await p.click('#seg [data-v="20"]'); });
+    await paso('fotos', async () => { await p.setInputFiles('#fGal', [FOTO]); await p.waitForTimeout(600); await p.click('.foto'); await p.click('#mFoto [data-close]'); });
+    await paso('campana', async () => { await p.click('#btnBell'); await p.fill('#aTxt', 'x'); await p.uncheck('#aCal'); await p.click('#aAdd'); await p.click('#mAvisos [data-close]'); });
+    await paso('lupa', async () => { await p.click('#btnSearch'); await p.click('#fEstado [data-e="enviadas"]'); await p.click('#fLimpiar'); await p.click('#mSearch [data-close]'); });
+    await paso('resumen', async () => { await p.click('#btnMenu'); await p.click('#btnResumen'); await p.click('#mResumen [data-close]'); });
+    await paso('ver todas', async () => { await p.click('#btnMenu'); await p.click('#btnTodas'); await p.click('#mTodas [data-close]'); });
+    await paso('excel', async () => { const dl = p.waitForEvent('download'); await p.click('#btnMenu'); await p.click('#btnExcel'); await p.click('#xlDesc'); await (await dl).saveAs('/tmp/todo.xlsx'); });
+    await paso('rapport', async () => { const dl = p.waitForEvent('download'); await p.click('#btnMenu'); await p.click('#btnExcel'); await p.click('#rpPeriodo [data-p="todo"]'); await p.click('#rpDesc'); await (await dl).saveAs('/tmp/rapport.xlsx'); });
+    await paso('copia de seguridad', async () => { const dl = p.waitForEvent('download'); await p.click('#btnMenu'); await p.click('#btnExport'); await dl; });
+    await paso('navegar', async () => { await p.click('#btnNew'); await p.click('#btnPrev'); await p.click('#btnLast'); });
+    await paso('cambiar de usuario', async () => { await p.click('#btnMenu'); await p.click('#btnLogout'); await p.waitForTimeout(200); if (!await p.locator('#login').isVisible()) throw new Error('no vuelve'); });
+    await ctx.close(); }
+
+  await b.close();
+  console.log(fallos ? `\n${fallos} COMPROBACIONES FALLIDAS` : '\nTODO CORRECTO');
+  process.exit(fallos ? 1 : 0);
+})();

@@ -49,11 +49,12 @@
 
   /* Tablet y móvil: el icono se ajusta al ancho, pero nunca baja de 34px ni sube de 44px */
   @media(max-width:1000px){
-    :root{--ibs:clamp(34px, 8.6vw, 44px); --hgap:clamp(4px, 1.4vw, 10px); --hpad:clamp(8px, 2.4vw, 16px)}
+    :root{--ibs:clamp(30px, 8.6vw, 44px); --hgap:clamp(4px, 1.4vw, 10px); --hpad:clamp(8px, 2.4vw, 16px)}
     .counter{font-size:clamp(11px,2.9vw,14px)}
   }
   @media(max-width:860px){ .bar h1{display:none} .saved{display:none} }
   @media(max-width:560px){ .who{display:none} }
+  @media(max-width:400px){ .bar .tag{display:none !important} }
   @media(max-width:640px){
     .who{font-size:11px;padding:3px 6px}
     main{padding:12px 10px calc(env(safe-area-inset-bottom) + 40px);padding-top:calc(var(--hh,56px) + 12px)}
@@ -221,6 +222,9 @@
   .tag.si{background:var(--accent-soft);color:var(--accent)}
   .tag.bloq{background:#fbf0d0;color:#8a6a1a}
   .subt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--accent);border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
+  .scrapbox{display:flex;align-items:center;gap:10px}
+  .scrapbox textarea{flex:1}
+  .scrapbox textarea:disabled{opacity:.45;background:#f1f2f0}
   .subt .chk{display:inline-flex;align-items:center;gap:8px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);font-size:13px;cursor:pointer}
   .subt .chk input{width:22px;height:22px;accent-color:var(--accent);margin:0}
   .grid.sinfiscal .dirF{display:none}
@@ -229,6 +233,15 @@
   #dupAviso{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff6e0;border:1px solid #e8d9a8;border-radius:12px;padding:10px 12px;font-size:14px}
   #dupAviso b{color:#8a6a1a}
   #dupAviso button{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:500}
+  .compas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .compas button{height:46px;border-radius:12px;border:1px solid var(--line);background:#fbfbfa;font-weight:600;font-size:13px;line-height:1.1;padding:0 4px}
+  .compas button:active{background:var(--accent-soft)}
+  .chkline{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);margin-bottom:4px}
+  .chkline input{width:22px;height:22px;accent-color:var(--accent);margin:0}
+  #cpQue{border-radius:12px;overflow:hidden}
+  #cpQue button{height:42px;border:none;border-left:1px solid var(--line);border-radius:0;background:transparent;font-size:14px}
+  #cpQue button:first-child{border-left:none}
+  #cpQue button.on{background:var(--accent);color:#fff}
   .res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
   .res .k{border:1px solid var(--line);border-radius:14px;padding:12px}
   .res .k .n{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -361,11 +374,27 @@
   .toast.show{opacity:1;transform:translateX(-50%)}
   /* ---------- Acceso ---------- */
   #login{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;
-    background:radial-gradient(120% 90% at 85% 10%,#2f8a5c 0%,#1f5f3f 45%,#123a27 100%)}
+    background:radial-gradient(90% 60% at 80% 8%,#3a9a68 0%,rgba(58,154,104,0) 60%),radial-gradient(80% 60% at 10% 95%,#1d6b47 0%,rgba(29,107,71,0) 65%),linear-gradient(165deg,#0e3324 0%,#15422f 45%,#0b2a1d 100%)}
+  #login .topo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #login .topo path{fill:none;stroke:#c9f0d8;stroke-opacity:.09;stroke-width:1.6}
+  #login .topo path:nth-child(3n){stroke-opacity:.16;stroke-width:2.2}
+  #login .anillo{transform-box:fill-box;transform-origin:center;animation:girar 80s linear infinite}
+  @keyframes girar{to{transform:rotate(360deg)}}
+  #login .sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:30vh;min-height:170px;pointer-events:none}
+  #login .pts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  #login .pts i{position:absolute;bottom:-20px;display:block;border-radius:50% 0 50% 0;background:#a8e6bf;opacity:0;animation:subir linear infinite}
+  @keyframes subir{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.55}85%{opacity:.35}100%{transform:translateY(-105vh) rotate(260deg);opacity:0}}
+  @media (prefers-reduced-motion:reduce){ #login .anillo,#login .pts i{animation:none} #login .pts{display:none} }
   #login.hidden{display:none}
   #login .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .lbox{position:relative;width:100%;max-width:380px;text-align:center;background:rgba(255,255,255,.96);border-radius:24px;
-    padding:30px 26px 26px;box-shadow:0 30px 80px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.6) inset;backdrop-filter:blur(10px)}
+  .lbox{position:relative;z-index:2;width:100%;max-width:380px;text-align:center;background:rgba(255,255,255,.66);border-radius:26px;
+    border:1px solid rgba(255,255,255,.55);padding:30px 26px 26px;box-shadow:0 30px 80px rgba(0,0,0,.40),0 1px 0 rgba(255,255,255,.7) inset;
+    -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+  .lbox h1{color:#0e2b1e}
+  .lbox p{color:#3d4a44 !important}
+  .lbox .users button,.lbox .pad button:not(.ghost){background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.8)}
+  .lbox .pad button.ghost{color:#3d4a44}
+  .lbox .lfoot{color:#3d4a44}
   .logo{width:64px;height:64px;margin:0 auto 12px;display:block}
   .lbox h1{font-size:22px;font-weight:600;margin:0 0 4px;letter-spacing:.2px}
   .lbox p{color:var(--muted);margin:0 0 20px;font-size:14px}
@@ -378,7 +407,16 @@
   .keypad.on{display:block;animation:pop .2s ease}
   .keypad .quien{font-size:14px;color:var(--muted);margin-bottom:10px}
   .keypad .quien b{color:var(--accent)}
-  @media(max-width:480px){.users{grid-template-columns:repeat(3,1fr)}.users button{font-size:12px}}
+  @media(max-width:480px){
+    .users{grid-template-columns:repeat(12,1fr);gap:7px}
+    .users button{grid-column:span 4;font-size:12px;height:42px}
+    .users button:nth-child(-n+4){grid-column:span 3;height:44px;font-size:13px}
+    .lbox{padding:22px 16px 18px}
+    .lbox .logo{width:44px;height:44px;margin-bottom:6px}
+    .lbox h1{font-size:20px}
+    .lbox p{margin-bottom:14px}
+    .pad{gap:8px} .pad button{height:52px}
+  }
   .users button{border-radius:12px;border:1px solid var(--line);background:#fbfbfa;font-weight:600;transition:.15s}
   .users button.sel{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(31,95,63,.35)}
   .dots{display:flex;justify-content:center;gap:14px;height:24px;margin-bottom:16px}
@@ -404,25 +442,49 @@
 <body>
 
 <div id="login">
-  <svg class="art" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <svg class="topo" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M834 230 C836 241 827 256 819 265 C810 274 795 282 782 285 C769 287 755 281 741 278 C726 275 702 277 695 269 C687 261 692 242 694 230 C696 218 698 207 705 197 C713 188 725 180 738 175 C752 171 773 165 784 169 C796 173 800 191 808 201 C816 212 832 219 834 230Z"/>
+<path d="M904 230 C908 250 888 279 870 296 C853 312 824 324 799 329 C775 334 750 328 723 324 C695 320 649 320 636 304 C622 288 637 253 640 230 C644 207 644 186 657 168 C670 151 693 132 718 123 C742 115 782 109 804 118 C826 127 833 158 849 177 C866 195 901 210 904 230Z"/>
+<path d="M974 230 C979 260 949 304 923 327 C896 350 851 359 815 368 C778 376 740 384 701 379 C662 373 601 361 581 336 C562 312 582 263 586 230 C591 197 591 167 609 140 C627 112 659 76 695 65 C730 54 788 62 821 76 C854 90 870 124 895 149 C921 175 970 200 974 230Z"/>
+<path d="M1041 230 C1045 270 1012 330 976 359 C941 387 878 386 828 401 C777 415 724 450 675 444 C627 437 561 399 536 363 C512 328 524 272 529 230 C533 188 538 150 562 112 C585 74 624 13 669 1 C715 -10 787 25 834 44 C880 63 916 86 951 116 C985 147 1036 190 1041 230Z"/>
+<path d="M1103 230 C1104 282 1072 356 1028 390 C984 423 904 410 840 432 C776 453 703 525 646 517 C590 509 532 432 502 384 C472 336 465 280 467 230 C468 180 484 132 513 83 C543 34 589 -54 643 -64 C698 -75 781 -2 843 21 C905 45 973 43 1016 77 C1059 112 1101 178 1103 230Z"/>
+<path d="M1162 230 C1160 294 1124 377 1073 416 C1022 456 931 440 855 469 C779 499 680 604 616 593 C553 581 509 461 474 401 C438 340 405 288 402 230 C400 172 422 109 458 50 C494 -9 554 -115 620 -123 C685 -132 773 -26 851 -0 C929 26 1037 -4 1089 34 C1140 73 1165 166 1162 230Z"/>
+<path d="M1224 230 C1215 304 1164 387 1106 436 C1048 485 962 485 876 522 C790 560 661 677 590 660 C518 642 487 489 446 417 C404 346 350 298 340 230 C331 162 347 76 391 10 C435 -56 524 -160 603 -167 C681 -174 770 -56 863 -30 C956 -3 1101 -52 1161 -9 C1221 34 1234 156 1224 230Z"/>
+<path d="M1292 230 C1275 313 1189 386 1125 447 C1061 509 998 554 906 598 C813 641 653 735 570 709 C488 682 459 518 411 438 C363 358 301 309 284 230 C267 151 258 31 309 -38 C361 -108 499 -182 594 -188 C690 -195 776 -101 882 -77 C987 -54 1158 -99 1227 -48 C1295 3 1309 147 1292 230Z"/>
+<path d="M1363 230 C1338 319 1203 375 1133 452 C1063 530 1040 649 945 696 C849 743 657 773 560 735 C463 696 420 549 365 465 C310 381 256 323 231 230 C206 137 157 -24 217 -93 C278 -163 479 -178 595 -187 C710 -196 796 -166 910 -148 C1024 -130 1205 -143 1281 -80 C1356 -17 1388 141 1363 230Z"/>
+<path d="M236 700 C236 709 229 723 220 730 C212 737 198 738 186 741 C174 744 162 751 150 749 C139 748 123 740 117 731 C112 723 115 710 116 700 C116 690 118 681 123 672 C129 663 138 650 149 647 C160 644 177 651 188 656 C198 660 206 666 214 673 C222 681 235 691 236 700Z"/>
+<path d="M296 700 C296 719 285 746 269 759 C253 772 224 770 201 777 C177 785 150 808 129 805 C108 801 86 775 74 757 C63 740 59 719 60 700 C60 681 67 663 78 645 C89 627 107 597 128 593 C148 589 179 612 202 620 C224 629 249 630 265 643 C281 657 295 681 296 700Z"/>
+<path d="M354 700 C353 729 337 766 314 786 C291 805 251 804 216 817 C182 829 136 868 106 862 C76 856 54 807 36 780 C19 753 3 727 2 700 C1 673 11 642 29 616 C47 590 77 547 107 542 C138 537 179 576 214 588 C250 599 298 591 321 610 C344 629 355 671 354 700Z"/>
+<path d="M413 700 C409 739 382 781 352 809 C323 836 280 847 235 865 C191 883 124 926 85 915 C45 905 22 838 -1 802 C-24 766 -51 736 -55 700 C-59 664 -51 616 -26 583 C-2 550 48 505 91 500 C133 494 182 538 229 550 C277 563 347 551 378 576 C408 601 417 661 413 700Z"/>
+<path d="M474 700 C466 747 419 790 384 827 C348 865 312 904 259 925 C207 947 118 974 68 958 C18 941 -13 870 -43 827 C-72 784 -102 747 -110 700 C-118 653 -120 584 -89 546 C-57 507 23 477 79 470 C135 463 190 490 248 502 C307 515 392 512 430 545 C467 578 482 653 474 700Z"/>
+<path d="M535 700 C525 754 453 795 412 844 C371 893 347 972 287 996 C228 1020 119 1012 56 988 C-7 965 -54 903 -90 855 C-127 807 -154 758 -165 700 C-175 642 -194 548 -154 507 C-115 465 -0 461 71 450 C142 439 205 431 272 442 C340 454 432 475 476 518 C520 561 546 646 535 700Z"/>
+<path d="M591 700 C579 762 492 803 446 864 C400 926 382 1043 316 1068 C249 1092 123 1042 46 1012 C-30 982 -96 937 -141 885 C-187 834 -213 769 -225 700 C-237 631 -262 516 -214 471 C-166 426 -22 447 64 431 C149 416 223 365 299 376 C374 386 470 438 519 492 C568 546 603 638 591 700Z"/>
+<path d="M635 700 C623 771 544 822 495 894 C446 965 417 1107 341 1131 C264 1155 125 1072 37 1036 C-52 1000 -135 971 -191 915 C-247 859 -286 778 -297 700 C-309 622 -318 494 -259 444 C-201 395 -45 427 53 404 C150 382 240 299 325 310 C410 320 511 401 563 466 C615 531 646 629 635 700Z"/>
+    <g class="anillo" fill="none" stroke="#d8f5e3" stroke-opacity=".22" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M760 98 A132 132 0 0 1 878 266"/><path d="M870 236 L878 270 L846 260"/>
+      <path d="M860 318 A132 132 0 0 1 652 300"/><path d="M684 312 L650 302 L664 270"/>
+      <path d="M634 248 A132 132 0 0 1 728 102"/><path d="M700 92 L730 100 L716 132"/>
+    </g>
+  </svg>
+  <div class="pts" id="pts"></div>
+  <svg class="sky" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
-      <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
-      <linearGradient id="g2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8fd3a8" stop-opacity=".35"/><stop offset="1" stop-color="#8fd3a8" stop-opacity="0"/></linearGradient>
+      <g id="sb1100"><path d="M6 14 h68 l-6 46 h-56 z"/><rect x="0" y="6" width="80" height="10" rx="3"/><circle cx="16" cy="64" r="6"/><circle cx="64" cy="64" r="6"/></g>
+      <g id="sb240"><path d="M4 10 h32 l-3 66 h-26 z"/><rect x="0" y="2" width="40" height="10" rx="3"/><circle cx="8" cy="80" r="6"/></g>
+      <g id="sbskip"><path d="M0 0 h150 l-24 48 h-102 z"/><rect x="18" y="48" width="12" height="8"/><rect x="120" y="48" width="12" height="8"/></g>
+      <g id="sbcubi"><rect x="0" y="0" width="56" height="56" rx="3"/><rect x="-3" y="56" width="62" height="7"/></g>
+      <g id="sbtruck"><rect x="0" y="26" width="160" height="44" rx="4"/><path d="M160 34 h34 l22 22 v14 h-56 z"/><circle cx="34" cy="76" r="12"/><circle cx="74" cy="76" r="12"/><circle cx="190" cy="76" r="12"/></g>
     </defs>
-    <!-- anillos del ciclo -->
-    <circle cx="820" cy="180" r="260" fill="none" stroke="url(#g1)" stroke-width="90"/>
-    <circle cx="820" cy="180" r="150" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
-    <circle cx="140" cy="860" r="320" fill="none" stroke="url(#g2)" stroke-width="120"/>
-    <circle cx="140" cy="860" r="190" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
-    <!-- flechas abstractas -->
-    <path d="M560 930 L700 790 L700 860 L860 860" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M120 120 L260 120 L260 260" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- hojas -->
-    <path d="M330 170 C 330 60, 470 40, 520 20 C 520 140, 440 230, 330 170 Z" fill="#b8e6c6" fill-opacity=".22"/>
-    <path d="M330 170 C 400 130, 460 80, 520 20" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>
-    <path d="M700 620 C 700 540, 800 520, 840 505 C 840 595, 780 660, 700 620 Z" fill="#b8e6c6" fill-opacity=".14"/>
-    <!-- puntos -->
-    <g fill="#fff" fill-opacity=".22"><circle cx="900" cy="520" r="5"/><circle cx="940" cy="600" r="3"/><circle cx="60" cy="420" r="4"/><circle cx="110" cy="330" r="3"/><circle cx="600" cy="80" r="3"/></g>
+    <g fill="#2f8a5c" fill-opacity=".28">
+      <use href="#sbskip" x="40" y="196"/><use href="#sb1100" x="230" y="180"/><use href="#sb1100" x="318" y="180"/><use href="#sbtruck" x="420" y="168"/>
+      <use href="#sb240" x="660" y="172"/><use href="#sb240" x="708" y="172"/><use href="#sbskip" x="790" y="196"/><use href="#sb1100" x="975" y="180"/><use href="#sbcubi" x="1080" y="190"/>
+    </g>
+    <g fill="#071d13" fill-opacity=".92">
+      <rect x="0" y="262" width="1200" height="40"/>
+      <use href="#sb1100" x="90" y="196"/><use href="#sb1100" x="176" y="196"/><use href="#sb240" x="268" y="182"/><use href="#sbcubi" x="326" y="200"/>
+      <use href="#sbskip" x="408" y="214"/><use href="#sb1100" x="574" y="196"/><use href="#sb1100" x="660" y="196"/><use href="#sb240" x="752" y="182"/>
+      <use href="#sbtruck" x="822" y="186"/><use href="#sb1100" x="1060" y="196"/>
+    </g>
   </svg>
   <div class="lbox">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
@@ -442,7 +504,7 @@
       <button class="ghost" data-k="clear">Borrar</button><button>0</button><button class="ghost" data-k="back">⌫</button>
     </div>
     </div>
-    <div class="lfoot">v5.2</div>
+    <div class="lfoot">v5.3</div>
   </div>
 </div>
 <header>
@@ -450,6 +512,7 @@
     <button class="ibtn" id="btnPrev" aria-label="Oferta anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="counter" id="counter">1 / 1</div>
     <button class="ibtn" id="btnNext" aria-label="Oferta siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="ibtn" id="btnLast" aria-label="Ir a la última oferta"><svg viewBox="0 0 24 24"><path d="M6 5l7 7-7 7M13 5l7 7-7 7"/></svg></button>
     <h1 id="title">Nueva oferta</h1>
     <span class="grow"></span>
     <span class="tag" id="tagEstado"></span>
@@ -479,6 +542,10 @@
       <div class="f c3"><label for="cprod">C. productor</label><textarea class="auto" rows="1" id="cprod" data-k="cprod" autocapitalize="characters" autocomplete="off"></textarea></div>
       <div class="c12" id="dupAviso" style="display:none"></div>
       <div class="f c3"><label for="gestor">Gestor actual</label><textarea class="auto" rows="1" id="gestor" data-k="gestor" autocapitalize="characters" autocomplete="off"></textarea></div>
+      <div class="f c6"><label for="telefono">Teléfono</label><div class="tel"><textarea class="auto" rows="1" id="telefono" data-k="telefono" inputmode="tel" autocomplete="off"></textarea><a id="llamar" class="off" href="#" aria-label="Llamar"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a></div></div>
+      <div class="f c6"><label for="email">Email</label><div class="tel"><textarea class="auto" rows="1" id="email" data-k="email" inputmode="email" autocapitalize="none" autocomplete="off"></textarea><a id="mailto" class="off" href="#" aria-label="Escribir email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a></div></div>
+      <div class="f c6"><label for="contacto">Persona de contacto</label><textarea class="auto" rows="1" id="contacto" data-k="contacto" autocomplete="off"></textarea></div>
+      <div class="f c6"><label for="scrapEmpresa">Scrap</label><div class="scrapbox"><label class="switch"><input type="checkbox" id="scrap" aria-label="Tiene scrap"><i></i></label><textarea class="auto" rows="1" id="scrapEmpresa" data-k="scrapEmpresa" placeholder="Empresa de scrap" autocapitalize="characters" autocomplete="off" disabled></textarea></div></div>
       <div class="c12 subt">Centro productor</div>
       <div class="f c8"><label for="calle">Calle</label><div class="tel"><textarea class="auto" rows="1" id="calle" data-k="calle" autocomplete="off"></textarea><a id="mapa" class="off" href="#" target="_blank" rel="noopener" aria-label="Abrir el centro productor en Google Maps"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a></div></div>
       <div class="f c4"><label for="numero">Número</label><textarea class="auto" rows="1" id="numero" data-k="numero" autocomplete="off"></textarea></div>
@@ -493,9 +560,6 @@
       <div class="f c6 dirF"><label for="poblacionF">Población</label><textarea class="auto" rows="1" id="poblacionF" data-k="poblacionF" autocomplete="off"></textarea></div>
       <div class="f c3 dirF"><label for="provinciaF">Provincia</label><textarea class="auto" rows="1" id="provinciaF" data-k="provinciaF" autocomplete="off"></textarea></div>
 
-      <div class="f c4"><label for="telefono">Teléfono</label><div class="tel"><textarea class="auto" rows="1" id="telefono" data-k="telefono" inputmode="tel" autocomplete="off"></textarea><a id="llamar" class="off" href="#" aria-label="Llamar"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a></div></div>
-      <div class="f c4"><label for="email">Email</label><div class="tel"><textarea class="auto" rows="1" id="email" data-k="email" inputmode="email" autocapitalize="none" autocomplete="off"></textarea><a id="mailto" class="off" href="#" aria-label="Escribir email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a></div></div>
-      <div class="f c4"><label for="contacto">Persona de contacto</label><textarea class="auto" rows="1" id="contacto" data-k="contacto" autocomplete="off"></textarea></div>
     </div>
   </section>
 
@@ -515,8 +579,10 @@
         <input type="text" inputmode="decimal" id="alquiler" placeholder="0,00"><span class="unit">€</span>
       </div>
       <div class="row">
-        <span class="lbl">Hoja de seguimiento <span class="unit">(5,95 €)</span></span>
-        <label class="switch"><input type="checkbox" id="hoja"><i></i></label>
+        <span class="lbl">Hoja de seguimiento</span>
+        <div class="seg" id="segHoja">
+          <button type="button" data-h="0" class="on">No</button><button type="button" data-h="5.95">5,95 €</button><button type="button" data-h="1.29">1,29 €</button>
+        </div>
       </div>
       <div class="row rowSup">
         <span class="lbl">GESTIÓN NP</span>
@@ -615,6 +681,23 @@
   </div>
 </div>
 
+<!-- Enviar a un compañero -->
+<div class="modal" id="mCompa">
+  <div class="sheet" style="max-width:480px">
+    <div class="top"><h3>Enviar a un compañero</h3><button class="ibtn" data-close><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="body">
+      <div class="seg" id="cpQue" style="width:100%;display:flex;margin-bottom:10px">
+        <button type="button" data-q="oferta" class="on" style="flex:1">Esta oferta</button><button type="button" data-q="libreta" style="flex:1">Toda mi libreta</button>
+      </div>
+      <div class="hint" id="cpInfo" style="margin-bottom:10px"></div>
+      <label class="chkline"><input type="checkbox" id="cpFotos" checked> Incluir las fotos</label>
+      <div class="resh">¿A quién?</div>
+      <div class="compas" id="cpLista"></div>
+      <div class="hint" style="margin-top:12px">Se abrirá el menú de compartir (WhatsApp, correo…) con un archivo. Tu compañero lo guarda y lo abre en su libreta desde ⋮ → <b>Recibir de un compañero</b>.</div>
+    </div>
+  </div>
+</div>
+
 <!-- Exportar a Excel -->
 <div class="modal" id="mExcel">
   <div class="sheet" style="max-width:420px">
@@ -662,6 +745,7 @@
       <div class="chips" id="fTipo" style="margin-top:8px">
         <button type="button" data-t="" class="on">Ambas empresas</button><button type="button" data-t="DICIMO" style="color:#1d4ed8">DICIMO</button><button type="button" data-t="RVERD" style="color:#15803d">R. VERD</button>
       </div>
+      <div class="chips" style="margin-top:8px"><button type="button" id="fScrap">♻️ Con scrap</button></div>
       <div class="r2"><label>Desde<input type="date" id="fDesde"></label><label>Hasta<input type="date" id="fHasta"></label><button type="button" id="fLimpiar">Limpiar</button></div>
       <ul class="results" id="results"></ul>
     </div>
@@ -697,6 +781,9 @@
     <div class="body menu">
       <button id="btnResumen">📈&nbsp; Resumen</button>
       <button id="btnTodas">☰&nbsp; Ver todas las ofertas</button>
+      <button id="btnCompa">👥&nbsp; Enviar a un compañero</button>
+      <button id="btnRecibir">📥&nbsp; Recibir de un compañero</button>
+      <input type="file" id="fileRecibir" accept=".json,.txt,application/json,text/plain" style="display:none">
       <button id="btnDup">⧉&nbsp; Duplicar esta oferta</button>
       <button id="btnLogout">⇄&nbsp; Cambiar de usuario</button>
       <button id="btnExcel">📊&nbsp; Exportar todo a Excel</button>
@@ -770,7 +857,7 @@ const nombreCont = (c,residuo) => c.id==="1100" ? `1100 L · ${NOMBRE_RES[residu
 const hoyISO=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const USUARIOS = [{nombre:"JOSE",pin:"5555"},{nombre:"MERY",pin:"1111"},{nombre:"SERGI",pin:"2222"},{nombre:"JOAN",pin:"3333"},
   {nombre:"MARI CARMEN",pin:"4444"},{nombre:"CESC",pin:"6666"},{nombre:"RAMON",pin:"7777"},{nombre:"PATRICI",pin:"8888"},{nombre:"PATY",pin:"9999"},{nombre:"EVA",pin:"1212"},
-  {nombre:"JAVIER",pin:"1313"},{nombre:"AMANDA",pin:"1414"},{nombre:"OSCAR",pin:"1515"},{nombre:"ALBA",pin:"1616"},{nombre:"JUAN",pin:"1717"},{nombre:"JUDITH",pin:"1818"},
+  {nombre:"AMANDA",pin:"1414"},{nombre:"OSCAR",pin:"1515"},{nombre:"ALBA",pin:"1616"},{nombre:"JUAN",pin:"1717"},{nombre:"JUDITH",pin:"1818"},
   {nombre:"MARIA JOSE",pin:"1919"},{nombre:"ANA",pin:"2020"}];
 let usuario = null;
 let KEY = "libreta_ofertas_v1";
@@ -781,8 +868,8 @@ function nuevaLinea(){ return {uds:0, cont:"1100", residuo:"BANAL", frec:"MENSUA
 const esPolietileno = id => ["1100","120","240","360","800"].includes(id);
 function nuevaOferta(){
   return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), creada:new Date().toISOString(), modificada:new Date().toISOString(),
-    fecha:hoyISO(),empresa:"",nif:"",codemp:"",cnae:"",cprod:"",gestor:"",empresaTipo:null,enviada:false,calle:"",numero:"",cp:"",poblacion:"",provincia:"",calleF:"",numeroF:"",cpF:"",poblacionF:"",provinciaF:"",mismaDir:false,telefono:"",email:"",contacto:"",
-    lineas:[nuevaLinea()], alquiler:"", hoja:false, suplemento:0, obs:"", entradas:[], estado:null};
+    fecha:hoyISO(),empresa:"",nif:"",codemp:"",cnae:"",cprod:"",gestor:"",scrap:false,scrapEmpresa:"",empresaTipo:null,enviada:false,calle:"",numero:"",cp:"",poblacion:"",provincia:"",calleF:"",numeroF:"",cpF:"",poblacionF:"",provinciaF:"",mismaDir:false,telefono:"",email:"",contacto:"",
+    lineas:[nuevaLinea()], alquiler:"", hoja:false, hojaPrecio:0, suplemento:0, obs:"", entradas:[], estado:null};
 }
 function load(){
   try{ // migración: datos anteriores a los usuarios pasan a JOSE
@@ -871,7 +958,7 @@ function calcular(o){
   const cajas = o.lineas.filter(l=>!esPolietileno(l.cont)).reduce((a,l)=>a+subtotalLinea(l),0);
   const uds = o.lineas.reduce((a,l)=>a+(parseInt(l.uds)||0),0);
   const alq = uds*num(o.alquiler);
-  const hoja = o.hoja?HOJA_PRECIO:0;
+  const hoja = o.hoja? (parseFloat(o.hojaPrecio)||HOJA_PRECIO) : 0;
   const sup = parseInt(o.suplemento)||0;
   return {serv, cajas, uds, alq, hoja, sup, total:serv+cajas+alq+hoja+sup};
 }
@@ -879,17 +966,18 @@ function calcular(o){
 /* =========================================================
    RENDER
    ========================================================= */
-function migrar(o){ if(!Array.isArray(o.entradas)) o.entradas=[]; if(o.obs && o.obs.trim()){ o.entradas.push({id:Date.now().toString(36), fecha:o.modificada||o.creada||new Date().toISOString(), texto:o.obs.trim()}); o.obs=""; } if(o.estado===undefined) o.estado=null; if(o.codemp===undefined) o.codemp=""; if(o.cnae===undefined) o.cnae=""; if(o.gestor===undefined) o.gestor=""; if(o.cprod===undefined) o.cprod=""; ["calleF","numeroF","cpF","poblacionF","provinciaF"].forEach(k=>{ if(o[k]===undefined) o[k]=""; }); if(o.mismaDir===undefined) o.mismaDir=false; if(!o.fecha) o.fecha=(o.creada||new Date().toISOString()).slice(0,10); if(o.suplemento===undefined) o.suplemento=0; if(o.empresaTipo===undefined) o.empresaTipo=null; if(o.enviada===undefined) o.enviada=false; return o; }
+function migrar(o){ if(!Array.isArray(o.entradas)) o.entradas=[]; if(o.obs && o.obs.trim()){ o.entradas.push({id:Date.now().toString(36), fecha:o.modificada||o.creada||new Date().toISOString(), texto:o.obs.trim()}); o.obs=""; } if(o.estado===undefined) o.estado=null; if(o.codemp===undefined) o.codemp=""; if(o.cnae===undefined) o.cnae=""; if(o.gestor===undefined) o.gestor=""; if(o.cprod===undefined) o.cprod=""; if(o.scrap===undefined) o.scrap=false; if(o.scrapEmpresa===undefined) o.scrapEmpresa=""; if(o.hojaPrecio===undefined) o.hojaPrecio = o.hoja? 5.95 : 0; ["calleF","numeroF","cpF","poblacionF","provinciaF"].forEach(k=>{ if(o[k]===undefined) o[k]=""; }); if(o.mismaDir===undefined) o.mismaDir=false; if(!o.fecha) o.fecha=(o.creada||new Date().toISOString()).slice(0,10); if(o.suplemento===undefined) o.suplemento=0; if(o.empresaTipo===undefined) o.empresaTipo=null; if(o.enviada===undefined) o.enviada=false; return o; }
 function render(){
   const o = migrar(ofertas[idx]);
   $("#counter").textContent = `${idx+1} / ${ofertas.length}`;
   $("#title").textContent = (o.empresa.trim() || "Nueva oferta");
   $("#btnPrev").disabled = idx===0; $("#btnPrev").style.opacity = idx===0?.35:1;
   $("#btnNext").disabled = idx===ofertas.length-1; $("#btnNext").style.opacity = idx===ofertas.length-1?.35:1;
+  $("#btnLast").disabled = idx===ofertas.length-1; $("#btnLast").style.opacity = idx===ofertas.length-1?.35:1;
   document.querySelectorAll("[data-k]").forEach(el=>{ el.value = o[el.dataset.k] || ""; ajustar(el); });
-  renderDirFiscal(); actualizarLlamar(); actualizarMail(); actualizarMapa();
+  renderScrap(); renderDirFiscal(); actualizarLlamar(); actualizarMail(); actualizarMapa();
   $("#alquiler").value = o.alquiler || "0,00";
-  $("#hoja").checked = !!o.hoja;
+  renderHoja();
   renderSeg();
   renderLineas();
   renderTotales();
@@ -993,7 +1081,8 @@ $("#alquiler").addEventListener("input",e=>{ ofertas[idx].alquiler=e.target.valu
 $("#alquiler").addEventListener("blur",e=>{ const v=num(e.target.value); e.target.value = v.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2}); ofertas[idx].alquiler=e.target.value; save(); });
 function renderSeg(){ const v=String(parseInt(ofertas[idx].suplemento)||0); document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); }
 $("#seg").addEventListener("click",e=>{ const b=e.target.closest("[data-v]"); if(!b) return; ofertas[idx].suplemento=parseInt(b.dataset.v); touch(); renderSeg(); renderTotales(); save(); });
-$("#hoja").addEventListener("change",e=>{ ofertas[idx].hoja=e.target.checked; touch(); renderTotales(); save(); });
+function renderHoja(){ const o=ofertas[idx]; const v=o.hoja? String(parseFloat(o.hojaPrecio)||HOJA_PRECIO) : "0"; document.querySelectorAll("#segHoja button").forEach(b=>b.classList.toggle("on",b.dataset.h===v)); }
+$("#segHoja").addEventListener("click",e=>{ const b=e.target.closest("[data-h]"); if(!b) return; const o=ofertas[idx]; const v=parseFloat(b.dataset.h); o.hoja=v>0; o.hojaPrecio=v; touch(); renderHoja(); renderTotales(); save(); });
 
 /* Casillas numéricas: al tocar, se vacían si están a 0 o se selecciona todo */
 const SEL_NUM='.line input[data-f="uds"], .line input[data-f="precio"], .line input[data-f="cambio"], .line input[data-f="retirada"], .line input[data-f="eliminacion"], #alquiler';
@@ -1052,6 +1141,7 @@ function go(n, dir){ if(n<0||n>=ofertas.length) return; salirSeleccion(); docume
   const m=$("#main"); m.style.setProperty("--dir", dir>0?"24px":"-24px"); m.classList.remove("swipe-anim"); void m.offsetWidth; m.classList.add("swipe-anim"); window.scrollTo({top:0,behavior:"smooth"}); }
 $("#btnPrev").addEventListener("click",()=>go(idx-1,-1));
 $("#btnNext").addEventListener("click",()=>go(idx+1,1));
+$("#btnLast").addEventListener("click",()=>go(ofertas.length-1,1));
 $("#btnNew").addEventListener("click",()=>{ ofertas.push(nuevaOferta()); go(ofertas.length-1,1); toast("Nueva oferta"); setTimeout(()=>$("#empresa").focus(),250); });
 
 /* Deslizar: hacia la izquierda = anterior · hacia la derecha = siguiente (según tu indicación) */
@@ -1067,7 +1157,8 @@ document.addEventListener("keydown",e=>{ if(e.target.matches("input,textarea,sel
 $("#btnSearch").addEventListener("click",()=>{ open("#mSearch"); $("#q").value=""; cargarGestores(); renderResults(""); setTimeout(()=>$("#q").focus(),50); });
 $("#q").addEventListener("input",e=>renderResults(e.target.value));
 function hl(text,q){ if(!q) return esc(text); const n=norm(text), i=n.indexOf(q); if(i<0) return esc(text); return esc(text.slice(0,i))+"<mark>"+esc(text.slice(i,i+q.length))+"</mark>"+esc(text.slice(i+q.length)); }
-let fEst="", fTipo="", fGestor="";
+let fEst="", fTipo="", fGestor="", fScrap=false;
+$("#fScrap").addEventListener("click",()=>{ fScrap=!fScrap; $("#fScrap").classList.toggle("on",fScrap); renderResults($("#q").value); });
 const dia = iso => (iso||"").slice(0,10);
 $("#fTipo").addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(!b) return; fTipo=b.dataset.t; document.querySelectorAll("#fTipo button").forEach(x=>x.classList.toggle("on",x===b)); renderResults($("#q").value); });
 function enRango(o, d1, d2){ if(!d1&&!d2) return true; if(fEst==="enviadas" && o.enviadaEl) return (!d1||o.enviadaEl>=d1) && (!d2||o.enviadaEl<=d2); const fechas=[o.fecha,dia(o.creada),dia(o.modificada),...(o.entradas||[]).map(e=>dia(e.fecha))].filter(Boolean);
@@ -1079,18 +1170,18 @@ function cargarGestores(){ const set=new Map(); ofertas.forEach(o=>{ const g=(o.
   $("#fGestor").innerHTML=`<option value="">Todos los gestores</option>`+lista.map(g=>`<option value="${esc(norm(g))}" ${norm(g)===fGestor?"selected":""}>${esc(g)}</option>`).join("")+`<option value="__sin__" ${fGestor==="__sin__"?"selected":""}>(sin gestor anotado)</option>`;
   $("#fGestor").onchange=e=>{ fGestor=e.target.value; renderResults($("#q").value); }; }
 $("#fDesde").addEventListener("change",()=>renderResults($("#q").value)); $("#fHasta").addEventListener("change",()=>renderResults($("#q").value));
-$("#fLimpiar").addEventListener("click",()=>{ $("#fDesde").value=""; $("#fHasta").value=""; fEst=""; fTipo=""; fGestor=""; cargarGestores(); document.querySelectorAll("#fTipo button").forEach(x=>x.classList.toggle("on",x.dataset.t==="")); document.querySelectorAll("#fEstado button").forEach(x=>x.classList.toggle("on",x.dataset.e==="")); $("#q").value=""; renderResults(""); });
+$("#fLimpiar").addEventListener("click",()=>{ $("#fDesde").value=""; $("#fHasta").value=""; fEst=""; fTipo=""; fGestor=""; fScrap=false; $("#fScrap").classList.remove("on"); cargarGestores(); document.querySelectorAll("#fTipo button").forEach(x=>x.classList.toggle("on",x.dataset.t==="")); document.querySelectorAll("#fEstado button").forEach(x=>x.classList.toggle("on",x.dataset.e==="")); $("#q").value=""; renderResults(""); });
 function renderResults(qraw){
   const q=norm(qraw.trim()); const ul=$("#results"); const d1=$("#fDesde").value, d2=$("#fHasta").value;
   const okGestor=o=>{ if(!fGestor) return true; const g=norm((o.gestor||"").trim()); return fGestor==="__sin__"? !g : g===fGestor; };
   const okEstado=o=>{ if(fEst==="") return true; if(fEst==="pend") return !o.estado; if(fEst==="enviadas") return !!o.enviada; if(fEst==="sinenviar") return !o.enviada && o.estado!=="no" && o.estado!=="bloq"; return o.estado===fEst; };
-  let list = ofertas.map((o,i)=>({o,i})).filter(({o})=> enRango(o,d1,d2) && (fTipo==="" || o.empresaTipo===fTipo) && okGestor(o) && okEstado(o) ).filter(({o})=> !q || norm(o.empresa).includes(q) || norm(o.cp).includes(q) || norm(o.poblacion).includes(q) || norm(o.nif).includes(q) || norm(o.codemp).includes(q) || norm(o.cnae).includes(q) || norm(o.gestor).includes(q) || norm(o.cprod).includes(q) || norm(o.cpF).includes(q) || norm(o.poblacionF).includes(q) || norm(o.contacto).includes(q) || (o.entradas||[]).some(e=>norm(e.texto).includes(q)));
+  let list = ofertas.map((o,i)=>({o,i})).filter(({o})=> enRango(o,d1,d2) && (fTipo==="" || o.empresaTipo===fTipo) && (!fScrap || !!o.scrap) && okGestor(o) && okEstado(o) ).filter(({o})=> !q || norm(o.empresa).includes(q) || norm(o.cp).includes(q) || norm(o.poblacion).includes(q) || norm(o.nif).includes(q) || norm(o.codemp).includes(q) || norm(o.cnae).includes(q) || norm(o.gestor).includes(q) || norm(o.cprod).includes(q) || norm(o.scrapEmpresa).includes(q) || norm(o.cpF).includes(q) || norm(o.poblacionF).includes(q) || norm(o.contacto).includes(q) || (o.entradas||[]).some(e=>norm(e.texto).includes(q)));
   list.sort((a,b)=> new Date(b.o.modificada)-new Date(a.o.modificada));
-  if(!list.length){ ul.innerHTML=`<li class="empty" style="display:block;border:none">Sin resultados${q?` para «${esc(qraw)}»`:""}${fTipo?" en "+(fTipo==="RVERD"?"R. VERD":"DICIMO"):""}${fGestor?" con ese gestor":""}${(d1||d2)?" en esas fechas":""}${fEst?" con ese estado":""}</li>`; return; }
+  if(!list.length){ ul.innerHTML=`<li class="empty" style="display:block;border:none">Sin resultados${q?` para «${esc(qraw)}»`:""}${fTipo?" en "+(fTipo==="RVERD"?"R. VERD":"DICIMO"):""}${fGestor?" con ese gestor":""}${fScrap?" con scrap":""}${(d1||d2)?" en esas fechas":""}${fEst?" con ese estado":""}</li>`; return; }
   // en búsqueda por fechas, mostrar la fecha que coincide
   const fechaMostrar=o=>{ if(fEst==="enviadas" && o.enviadaEl) return new Date(o.enviadaEl+"T00:00").toLocaleDateString("es-ES")+" · enviada"; if(!d1&&!d2) return new Date(o.modificada).toLocaleDateString("es-ES"); const fs=[{f:o.fecha,t:"oferta"},{f:dia(o.creada),t:"creada"},...(o.entradas||[]).map(e=>({f:dia(e.fecha),t:"observación"})),{f:dia(o.modificada),t:"modificada"}].filter(x=>x.f&&(!d1||x.f>=d1)&&(!d2||x.f<=d2)); return fs.length? `${new Date(fs[0].f+"T00:00").toLocaleDateString("es-ES")} · ${fs[0].t}`:""; };
   ul.innerHTML = list.map(({o,i})=>{ const t=calcular(o); return `<li data-i="${i}">
-      <div><div class="n">${hl(o.empresa||"(sin nombre)",q)} ${o.enviada?'<span class="tag si" title="Enviada">✓ Enviada</span>':""} ${o.estado==="no"?'<span class="tag no">✕ No interesado</span>':o.estado==="si"?'<span class="tag si">✓ Interesado</span>':o.estado==="bloq"?'<span class="tag bloq">🔒 Gestor bloqueado</span>':""}</div><div class="m">${o.empresaTipo?`<b style="color:${o.empresaTipo==="RVERD"?"#15803d":"#1d4ed8"}">${o.empresaTipo==="RVERD"?"R. VERD":"DICIMO"}</b> · `:""}${hl(o.cp,q)} ${hl(o.poblacion,q)} ${o.contacto?"· "+esc(o.contacto):""}</div></div>
+      <div><div class="n">${hl(o.empresa||"(sin nombre)",q)} ${o.enviada?'<span class="tag si" title="Enviada">✓ Enviada</span>':""} ${o.estado==="no"?'<span class="tag no">✕ No interesado</span>':o.estado==="si"?'<span class="tag si">✓ Interesado</span>':o.estado==="bloq"?'<span class="tag bloq">🔒 Gestor bloqueado</span>':""}${o.scrap?'<span class="tag" style="background:#e9eef7;color:#2d4f8a">♻️ Scrap'+(o.scrapEmpresa?': '+esc(o.scrapEmpresa):'')+'</span>':""}</div><div class="m">${o.empresaTipo?`<b style="color:${o.empresaTipo==="RVERD"?"#15803d":"#1d4ed8"}">${o.empresaTipo==="RVERD"?"R. VERD":"DICIMO"}</b> · `:""}${hl(o.cp,q)} ${hl(o.poblacion,q)} ${o.contacto?"· "+esc(o.contacto):""}</div></div>
       <div style="text-align:right"><div class="n">${eur(t.total)}</div><div class="m">${fechaMostrar(o)}</div></div></li>`; }).join("");
 }
 $("#results").addEventListener("click",e=>{ const li=e.target.closest("li[data-i]"); if(!li) return; close("#mSearch"); go(+li.dataset.i, +li.dataset.i>idx?1:-1); });
@@ -1111,7 +1202,7 @@ function renderTodas(){
   $("#todasN").textContent=`(${list.length}${letraTodas?" de "+ofertas.length:""})`;
   if(!list.length){ $("#todasList").innerHTML=`<li class="empty" style="display:block;border:none">No hay ofertas${letraTodas?" que empiecen por «"+letraTodas+"»":""}</li>`; return; }
   $("#todasList").innerHTML=list.map(({o,i})=>{ const t=calcular(o); return `<li data-i="${i}">
-      <div><div class="n">${esc(o.empresa||"(sin nombre)")} ${o.enviada?'<span class="tag si">✓ Enviada</span>':""} ${o.estado==="no"?'<span class="tag no">✕ No interesado</span>':o.estado==="si"?'<span class="tag si">✓ Interesado</span>':o.estado==="bloq"?'<span class="tag bloq">🔒 Gestor bloqueado</span>':""}</div>
+      <div><div class="n">${esc(o.empresa||"(sin nombre)")} ${o.enviada?'<span class="tag si">✓ Enviada</span>':""} ${o.estado==="no"?'<span class="tag no">✕ No interesado</span>':o.estado==="si"?'<span class="tag si">✓ Interesado</span>':o.estado==="bloq"?'<span class="tag bloq">🔒 Gestor bloqueado</span>':""}${o.scrap?'<span class="tag" style="background:#e9eef7;color:#2d4f8a">♻️ Scrap'+(o.scrapEmpresa?': '+esc(o.scrapEmpresa):'')+'</span>':""}</div>
       <div class="m">${esc([o.cp,o.poblacion].filter(Boolean).join(" "))}${o.contacto?" · "+esc(o.contacto):""}${o.empresaTipo?" · "+(o.empresaTipo==="RVERD"?"R. VERD":"DICIMO"):""}${o.gestor?" · Gestor: "+esc(o.gestor):""}</div></div>
       <div style="text-align:right"><div class="n">${eur(t.total)}</div><div class="m">${o.fecha? new Date(o.fecha+"T00:00").toLocaleDateString("es-ES"):""}</div></div></li>`; }).join("");
 }
@@ -1215,6 +1306,54 @@ $("#rpDesc").addEventListener("click",()=>exportarRapport("descargar"));
 $("#rpEnviar").addEventListener("click",()=>exportarRapport("enviar"));
 
 /* =========================================================
+   ENVIAR / RECIBIR DE UN COMPAÑERO (por archivo: WhatsApp, correo…)
+   ========================================================= */
+let cpQue="oferta";
+const nOfertasReales=()=>ofertas.filter(o=>(o.empresa||"").trim()).length;
+function infoCompa(){ const o=ofertas[idx];
+  $("#cpInfo").textContent = cpQue==="oferta" ? `Se enviará: ${(o.empresa||"").trim()||"(oferta sin nombre)"}` : `Se enviarán tus ${nOfertasReales()} ofertas.`;
+  $("#cpLista").innerHTML = USUARIOS.filter(u=>u.nombre!==usuario).map(u=>`<button type="button" data-u="${u.nombre}">${u.nombre}</button>`).join(""); }
+$("#btnCompa").addEventListener("click",()=>{ close("#mMenu"); cpQue="oferta"; document.querySelectorAll("#cpQue button").forEach(b=>b.classList.toggle("on",b.dataset.q==="oferta")); $("#cpFotos").checked=true; infoCompa(); open("#mCompa"); });
+$("#cpQue").addEventListener("click",e=>{ const b=e.target.closest("[data-q]"); if(!b) return; cpQue=b.dataset.q; document.querySelectorAll("#cpQue button").forEach(x=>x.classList.toggle("on",x===b)); $("#cpFotos").checked = cpQue==="oferta"; infoCompa(); });
+$("#cpLista").addEventListener("click",async e=>{ const b=e.target.closest("[data-u]"); if(!b) return;
+  const para=b.dataset.u; save(true);
+  const lista = cpQue==="oferta" ? [ofertas[idx]] : ofertas.filter(o=>(o.empresa||"").trim());
+  if(!lista.length || (cpQue==="oferta" && !((ofertas[idx].empresa||"").trim()))){ toast("Pon antes el nombre de la empresa"); return; }
+  let fotos=[]; if($("#cpFotos").checked){ try{ const ids=new Set(lista.map(o=>o.id)); fotos=(await FDB.porUsuario()).filter(f=>ids.has(f.ofertaId)).map(f=>({id:f.id, ofertaId:f.ofertaId, fecha:f.fecha, data:f.data})); }catch(err){} }
+  const datos=JSON.stringify({tipo:"libreta-compartida", version:1, de:usuario, para, enviado:new Date().toISOString(), ofertas:lista, fotos});
+  const limpio=s=>String(s||"").replace(/[^\w\dáéíóúñÁÉÍÓÚÑ .-]/g,"").replace(/\s+/g," ").trim().slice(0,40);
+  const base = cpQue==="oferta" ? `Para ${para} de ${usuario} - ${limpio(lista[0].empresa)}` : `Para ${para} de ${usuario} - libreta completa (${lista.length} ofertas)`;
+  close("#mCompa");
+  // Android no deja compartir .json: se intenta .json y, si no, el mismo contenido como .txt
+  for(const [ext,mime] of [[".json","application/json"],[".txt","text/plain"]]){
+    try{ const f=new File([datos], base+ext, {type:mime});
+      if(navigator.canShare && navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f], title:base}); }catch(err){} return; } }catch(err){} }
+  descargar(base+".txt", new TextEncoder().encode(datos), "text/plain");
+  toast("Archivo guardado en Descargas: envíaselo a "+para);
+});
+$("#btnRecibir").addEventListener("click",()=>{ close("#mMenu"); $("#fileRecibir").click(); });
+$("#fileRecibir").addEventListener("change",e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return; const r=new FileReader();
+  r.onload=async()=>{ let d=null; try{ d=JSON.parse(r.result); }catch(err){ toast("Este archivo no es de la Libreta de Ofertas"); return; }
+    const inc = Array.isArray(d)? d : d.ofertas; if(!Array.isArray(inc)){ toast("Este archivo no es de la Libreta de Ofertas"); return; }
+    const de = d.de || d.usuario || "otro comercial"; const hoyTxt=new Date().toLocaleDateString("es-ES");
+    let nuevas=0, actualizadas=0;
+    inc.forEach(o=>{ if(!o||!o.id) return; o=migrar(JSON.parse(JSON.stringify(o)));
+      revividas.add(o.id); borradas=borradas.filter(id=>id!==o.id);
+      const i=ofertas.findIndex(x=>x.id===o.id);
+      if(i<0){ if(de!==usuario){ o.recibidaDe=de; o.entradas=[...(o.entradas||[]), {id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), fecha:new Date().toISOString(), texto:`Oferta recibida de ${de} el ${hoyTxt}`}]; }
+        ofertas.push(o); nuevas++; }
+      else if((o.modificada||"")>(ofertas[i].modificada||"")){ ofertas[i]=o; actualizadas++; } });
+    if(ofertas.length>1){ const vacia=x=>!(x.empresa||"").trim() && !(x.entradas||[]).length; ofertas=ofertas.filter(x=>!vacia(x)); if(!ofertas.length) ofertas=[nuevaOferta()]; }
+    let nf=0; if(Array.isArray(d.fotos)){ for(const ft of d.fotos){ if(ft&&ft.id&&ft.data){ try{ await FDB.put({...ft, usuario}); nf++; }catch(err){} } } }
+    const primera=ofertas.findIndex(x=>inc.some(o=>o&&o.id===x.id)); idx = primera>=0? primera : idx;
+    save(true); render();
+    const aviso = d.para && d.para!==usuario ? ` (era para ${d.para})` : "";
+    toast(nuevas||actualizadas ? `Recibido de ${de}${aviso}: ${nuevas} nuevas${actualizadas?`, ${actualizadas} actualizadas`:""}${nf?` · ${nf} fotos`:""}` : "Ya tenías todas esas ofertas");
+  };
+  r.readAsText(f);
+});
+
+/* =========================================================
    EXPORTAR A EXCEL (sin librerías externas: funciona sin internet)
    ========================================================= */
 /* === Generador XLSX sin dependencias (ZIP store + XML) === */
@@ -1305,7 +1444,7 @@ function descripcionOferta(o){
 }
 async function exportarExcel(modo){
   const CAB_O=["Fecha","Empresa comercializadora","Nombre de la empresa","NIF","Cód. empresa","CNAE","C. productor","Gestor actual","Calle (centro productor)","Número (centro productor)","C.P. (centro productor)","Población (centro productor)","Provincia (centro productor)","Calle (fiscal)","Número (fiscal)","C.P. (fiscal)","Población (fiscal)","Provincia (fiscal)","Teléfono","Email","Persona de contacto",
-    "Estado","Enviada","Nº de líneas","Total contenedores","Descripción de la oferta","Total servicios (€)","Total cajas/cubas (€)","Alquiler unitario (€)","Total alquiler (€)","Hoja de seguimiento (€)","Gestión NP (€)","TOTAL (€)","Nº de fotos","Observaciones","Creada","Última modificación","Fecha de envío"];
+    "Estado","Enviada","Nº de líneas","Total contenedores","Descripción de la oferta","Total servicios (€)","Total cajas/cubas (€)","Alquiler unitario (€)","Total alquiler (€)","Hoja de seguimiento (€)","Gestión NP (€)","TOTAL (€)","Nº de fotos","Observaciones","Creada","Última modificación","Fecha de envío","Scrap","Empresa de scrap"];
   const CAB_L=["Fecha","Nombre de la empresa","NIF","Cód. empresa","C. productor","Gestor actual","C.P. (centro productor)","Población (centro productor)","Unidades","Contenedor","Residuo","Servicio","Vaciadas/semana","Precio vaciada (€)","Cambio (€)","Retirada definitiva (€)","Eliminación residuo (€)","Subtotal mes (€)"];
   const filasO=[CAB_O], filasL=[CAB_L];
   const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
@@ -1317,7 +1456,7 @@ async function exportarExcel(modo){
       o.calleF||"", o.numeroF||"", o.cpF||"", o.poblacionF||"", o.provinciaF||"", o.telefono||"", o.email||"", o.contacto||"",
       o.estado==="no"?"NO INTERESADO":(o.estado==="si"?"INTERESADO":(o.estado==="bloq"?"GESTOR BLOQUEADO":"")), o.enviada?"SÍ":"NO", (o.lineas||[]).length, t.uds, descripcionOferta(o),
       r2(t.serv), r2(t.cajas), num(o.alquiler), r2(t.alq), r2(t.hoja), r2(t.sup), r2(t.total), (fotosPorOferta[o.id]||0), obs,
-      o.creada? new Date(o.creada).toLocaleString("es-ES"):"", o.modificada? new Date(o.modificada).toLocaleString("es-ES"):"", (o.enviada&&o.enviadaEl)?{d:o.enviadaEl}:""]);
+      o.creada? new Date(o.creada).toLocaleString("es-ES"):"", o.modificada? new Date(o.modificada).toLocaleString("es-ES"):"", (o.enviada&&o.enviadaEl)?{d:o.enviadaEl}:"", o.scrap?"SÍ":"NO", o.scrap?(o.scrapEmpresa||""):""]);
     (o.lineas||[]).forEach(l=>{
       const poli=esPolietileno(l.cont);
       filasL.push([o.fecha?{d:o.fecha}:"", o.empresa||"", o.nif||"", o.codemp||"", o.cprod||"", o.gestor||"", o.cp||"", o.poblacion||"",
@@ -1381,6 +1520,12 @@ $("#confirmGo").addEventListener("click",async()=>{
   avisos.forEach(a=>{ if(a.ofertaId===ofertas[idx].id) a.ofertaId=null; }); saveAvisos();
   borradas.push(ofertas[idx].id);
   ofertas.splice(idx,1); if(!ofertas.length) ofertas.push(nuevaOferta()); idx=Math.min(idx,ofertas.length-1); close("#mConfirm"); render(); save(true); toast("Oferta eliminada"); });
+
+/* =========================================================
+   SCRAP
+   ========================================================= */
+function renderScrap(){ const o=ofertas[idx]; $("#scrap").checked=!!o.scrap; $("#scrapEmpresa").disabled=!o.scrap; }
+$("#scrap").addEventListener("change",e=>{ const o=ofertas[idx]; o.scrap=e.target.checked; touch(); renderScrap(); save(); if(o.scrap) setTimeout(()=>$("#scrapEmpresa").focus(),50); });
 
 /* =========================================================
    AVISO DE CLIENTE DUPLICADO
@@ -1641,6 +1786,10 @@ $("#btnLogout").addEventListener("click",()=>{ close("#mMenu"); salir(); });
 (function(){ const hd=document.querySelector("header"); const set=()=>document.documentElement.style.setProperty("--hh", hd.offsetHeight+"px"); set(); if(window.ResizeObserver) new ResizeObserver(set).observe(hd); window.addEventListener("orientationchange",()=>setTimeout(set,300)); })();
 let haTrabajado=false;
 document.addEventListener("input",()=>{ haTrabajado=true; },true);
+(function(){ const c=document.getElementById("pts"); if(!c) return; let html="";
+  for(let i=0;i<16;i++){ const sz=5+Math.random()*7, x=Math.random()*100, dur=14+Math.random()*16, del=-Math.random()*30;
+    html+=`<i style="left:${x.toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:${del.toFixed(1)}s"></i>`; }
+  c.innerHTML=html; })();
 /* Arranque */
 renderUsers();
 (function(){ let prev=null; try{ prev=sessionStorage.getItem("libreta_usuario"); }catch(e){}
