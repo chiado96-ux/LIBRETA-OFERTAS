@@ -13,6 +13,8 @@ async function entrar(p, u = 'JOSE', pin = '5555') {
   if (await p.locator('#login').isVisible()) {
     await p.click(`#users [data-u="${u}"]`);
     for (const k of pin) await p.click(`#pad button:text-is("${k}")`);
+    // la bienvenida se salta con un toque para no alargar las pruebas
+    if (await p.locator('#bienvenida.on').count()) { await p.click('#bienvenida'); await p.waitForSelector('#bienvenida', { state: 'hidden' }); }
   }
   await p.waitForTimeout(300);
 }
@@ -25,6 +27,26 @@ async function nueva(b, opts = {}) {
 
 (async () => {
   const b = await chromium.launch();
+
+  console.log('— Bienvenida al entrar');
+  for (const vp of [{ width: 390, height: 844 }, { width: 1100, height: 950 }]) {
+    const { ctx, p, errs } = await nueva(b, { viewport: vp });
+    await p.click('#users [data-u="MARI CARMEN"]');
+    const t0 = Date.now(); for (const k of '4444') await p.click(`#pad button:text-is("${k}")`);
+    ok(await p.locator('#bienvenida').isVisible(), `${vp.width}px: aparece la imagen al entrar con el PIN`);
+    const saludo = (await p.textContent('#bvSaludo')).trim(), nom = (await p.textContent('#bvNombre')).trim();
+    ok(/^Buen(os días|as tardes|as noches),$/.test(saludo) && nom === 'Mari Carmen', `${vp.width}px: texto "${saludo} ${nom}"`);
+    const img = await p.$eval('#bienvenida .bv-img', i => ({ w: i.naturalWidth, box: i.getBoundingClientRect() }));
+    const txt = await p.$eval('#bienvenida .bv-txt', e => e.getBoundingClientRect());
+    ok(img.w === 720 && img.box.bottom <= txt.top + 1 && txt.bottom <= vp.height, `${vp.width}px: imagen y texto caben sin solaparse`);
+    await p.screenshot({ path: `/tmp/bienvenida-${vp.width}.png` });
+    await p.waitForSelector('#bienvenida', { state: 'hidden', timeout: 6000 });
+    const dur = (Date.now() - t0) / 1000;
+    ok(dur > 2.6 && dur < 3.8, `${vp.width}px: dura unos 3 s (${dur.toFixed(1)} s) y entra en la libreta`);
+    ok(await p.locator('#empresa').isVisible() && (await p.textContent('#who')).trim() === 'MARI CARMEN', `${vp.width}px: queda dentro de la libreta del usuario`);
+    await p.reload(); await p.waitForTimeout(400);
+    ok(!(await p.locator('#bienvenida').isVisible()), `${vp.width}px: al recargar (sesión abierta) no vuelve a salir`);
+    ok(errs.length === 0, `${vp.width}px: sin errores JS ${errs.join(' | ')}`); await ctx.close(); }
 
   console.log('— Cálculo de precios');
   { const { ctx, p, errs } = await nueva(b); await entrar(p);
