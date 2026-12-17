@@ -1,10 +1,11 @@
-const CACHE = "libreta-v48";
+const CACHE = "libreta-v49";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;   // lo externo (p. ej. el tiempo) nunca se guarda en caché
   const isPage = e.request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html");
   if (isPage) {
     // Red primero (versión más reciente); si no hay conexión, copia guardada

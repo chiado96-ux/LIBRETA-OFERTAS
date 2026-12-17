@@ -21,32 +21,76 @@ async function entrar(p, u = 'JOSE', pin = '5555') {
 async function nueva(b, opts = {}) {
   const ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1100, height: 950 }, ...opts });
   const p = await ctx.newPage(); const errs = [];
-  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/open-meteo/.test((m.location() || {}).url || '')) errs.push(m.text()); });
   await p.goto(URL); return { ctx, p, errs };
 }
 
 (async () => {
-  const b = await chromium.launch();
+  const b0 = await chromium.launch();
+  const b = { newContext: async o => { const c = await b0.newContext(o); await c.route(/open-meteo/, r => r.abort()); return c; }, close: () => b0.close() };
 
   console.log('— Bienvenida al entrar');
+  const meteo = (t, code, prob = 0, extra = {}) => ({ current: { temperature_2m: t, weather_code: code, precipitation: 0, wind_gusts_10m: 10, ...extra },
+    hourly: { precipitation_probability: Array(12).fill(0).map((_, i) => i === 5 ? prob : 0), weather_code: Array(12).fill(code) } });
   for (const vp of [{ width: 390, height: 844 }, { width: 1100, height: 950 }]) {
-    const { ctx, p, errs } = await nueva(b, { viewport: vp });
+    const { ctx, p, errs } = await nueva(b, { viewport: vp, geolocation: { latitude: 42.19, longitude: 3.07 }, permissions: ['geolocation'] });
+    let pedida = '';
+    await p.route(/open-meteo/, r => { pedida = r.request().url(); r.fulfill({ contentType: 'application/json', body: JSON.stringify(meteo(5.4, 2)) }); });
     await p.click('#users [data-u="MARI CARMEN"]');
-    const t0 = Date.now(); for (const k of '4444') await p.click(`#pad button:text-is("${k}")`);
+    for (const k of '4444') await p.click(`#pad button:text-is("${k}")`);
     ok(await p.locator('#bienvenida').isVisible(), `${vp.width}px: aparece la imagen al entrar con el PIN`);
     const saludo = (await p.textContent('#bvSaludo')).trim(), nom = (await p.textContent('#bvNombre')).trim();
     ok(/^Buen(os días|as tardes|as noches),$/.test(saludo) && nom === 'Mari Carmen', `${vp.width}px: texto "${saludo} ${nom}"`);
+    await p.waitForSelector('#bvTiempo.on', { timeout: 8000 });
+    const tiempo = (await p.innerText('#bvTiempo')).replace(/\s+/g, ' ');
+    ok(/Abrígate/.test(tiempo) && /5 °C/.test(tiempo), `${vp.width}px: tiempo con 5 °C → "${tiempo}"`);
+    ok(/latitude=42\.19/.test(pedida), `${vp.width}px: usa la ubicación del móvil`);
     const img = await p.$eval('#bienvenida .bv-img', i => ({ w: i.naturalWidth, box: i.getBoundingClientRect() }));
     const txt = await p.$eval('#bienvenida .bv-txt', e => e.getBoundingClientRect());
-    ok(img.w === 720 && img.box.bottom <= txt.top + 1 && txt.bottom <= vp.height, `${vp.width}px: imagen y texto caben sin solaparse`);
+    const toca = await p.$eval('#bienvenida .bv-toca', e => e.getBoundingClientRect());
+    ok(img.w === 720 && img.box.bottom <= txt.top + 1 && txt.bottom <= toca.top + 1 && toca.bottom <= vp.height, `${vp.width}px: imagen, textos y "Toca para entrar" caben sin solaparse`);
     await p.screenshot({ path: `/tmp/bienvenida-${vp.width}.png` });
-    await p.waitForSelector('#bienvenida', { state: 'hidden', timeout: 6000 });
-    const dur = (Date.now() - t0) / 1000;
-    ok(dur > 2.6 && dur < 3.8, `${vp.width}px: dura unos 3 s (${dur.toFixed(1)} s) y entra en la libreta`);
-    ok(await p.locator('#empresa').isVisible() && (await p.textContent('#who')).trim() === 'MARI CARMEN', `${vp.width}px: queda dentro de la libreta del usuario`);
+    await p.waitForTimeout(4500);
+    ok(await p.locator('#bienvenida').isVisible(), `${vp.width}px: ya no se va sola a los 3 s`);
+    await p.click('#bienvenida'); await p.waitForSelector('#bienvenida', { state: 'hidden', timeout: 2000 });
+    ok(await p.locator('#empresa').isVisible() && (await p.textContent('#who')).trim() === 'MARI CARMEN', `${vp.width}px: con un toque entra en la libreta`);
     await p.reload(); await p.waitForTimeout(400);
     ok(!(await p.locator('#bienvenida').isVisible()), `${vp.width}px: al recargar (sesión abierta) no vuelve a salir`);
     ok(errs.length === 0, `${vp.width}px: sin errores JS ${errs.join(' | ')}`); await ctx.close(); }
+
+  console.log('— Frases según el tiempo');
+  { const casos = [
+      ['lluvia prevista', meteo(14, 3, 70), /No te mojes/],
+      ['lloviendo ahora', meteo(12, 61), /paraguas/],
+      ['tormenta', meteo(18, 95), /tormenta/],
+      ['nieve', meteo(-1, 73), /nevar/],
+      ['tramontana', meteo(15, 1, 0, { wind_gusts_10m: 75 }), /viento/],
+      ['calor', meteo(34, 0), /calor/],
+      ['niebla', meteo(11, 45), /niebla/],
+      ['sol', meteo(20, 0), /estupendo/],
+      ['nublado templado', meteo(17, 3), /Buen día/],
+      ['frío pero lloverá (manda la lluvia)', meteo(4, 3, 80), /No te mojes/] ];
+    for (const [n, d, re] of casos) {
+      const { ctx, p, errs } = await nueva(b, { viewport: { width: 390, height: 844 } });   // sin permiso de ubicación → Girona
+      let pedida = ''; await p.route(/open-meteo/, r => { pedida = r.request().url(); r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
+      await p.click('#users [data-u="JOSE"]'); for (const k of '5555') await p.click(`#pad button:text-is("${k}")`);
+      await p.waitForSelector('#bvTiempo.on', { timeout: 9000 }).catch(() => {});
+      const t = (await p.innerText('#bvTiempo')).replace(/\s+/g, ' ');
+      ok(re.test(t) && /latitude=41\.98/.test(pedida), `${n}: "${t}"`); ok(errs.length === 0, `${n}: sin errores JS`); await ctx.close(); } }
+  { const { ctx, p, errs } = await nueva(b);   // la API falla → no sale nada y se entra igual
+    await p.click('#users [data-u="JOSE"]'); for (const k of '5555') await p.click(`#pad button:text-is("${k}")`);
+    await p.waitForTimeout(1500);
+    ok((await p.innerText('#bvTiempo')).trim() === '', 'sin conexión al tiempo: no sale ninguna frase');
+    await p.keyboard.press('Enter'); await p.waitForSelector('#bienvenida', { state: 'hidden', timeout: 2000 });
+    ok(await p.locator('#empresa').isVisible(), 'con Enter también se entra');
+    ok(errs.filter(e => !/open-meteo|ERR_FAILED/.test(e)).length === 0, 'sin errores JS'); await ctx.close(); }
+  { const { ctx, p } = await nueva(b); let n = 0;
+    await p.route(/open-meteo/, r => { n++; r.fulfill({ contentType: 'application/json', body: JSON.stringify(meteo(20, 0)) }); });
+    for (const [u, pin] of [['JOSE', '5555'], ['MERY', '1111']]) {
+      await p.click(`#users [data-u="${u}"]`); for (const k of pin) await p.click(`#pad button:text-is("${k}")`);
+      await p.waitForSelector('#bvTiempo.on'); await p.click('#bienvenida'); await p.waitForSelector('#bienvenida', { state: 'hidden' });
+      await p.click('#btnMenu'); await p.click('#btnLogout'); }
+    ok(n === 1, `el tiempo se guarda 30 min: ${n} consulta para 2 entradas`); await ctx.close(); }
 
   console.log('— Cálculo de precios');
   { const { ctx, p, errs } = await nueva(b); await entrar(p);
