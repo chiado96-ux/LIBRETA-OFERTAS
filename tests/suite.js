@@ -133,6 +133,28 @@ async function nueva(b, opts = {}) {
     ok((await p.evaluate(() => ofertas.map(o => o.empresa).join(','))) === 'CLIENTE COMPARTIDO,OTRO CLIENTE', 'la libreta de JOSE sigue intacta');
     ok(errs.length === 0, 'sin errores JS ' + errs.join(' | ')); await ctx.close(); }
 
+  console.log('— Rapport: acumulado anual y cambio de año');
+  { const ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1100, height: 950 } }); const p = await ctx.newPage(); const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.clock.install({ time: new Date('2027-01-05T10:00:00') });
+    await p.goto(URL);
+    await p.evaluate(() => { localStorage.setItem('libreta_ofertas_v1_JOSE', JSON.stringify({ ofertas: [{ id: 'x', empresa: 'CLIENTE ENERO', creada: '2027-01-04T10:00:00Z', modificada: '2027-01-04T10:00:00Z', lineas: [{ uds: 1, cont: '1100', residuo: 'BANAL', frec: 'MENSUAL', nsem: 1, precio: '10,00' }] }], idx: 0 }));
+      localStorage.setItem('libreta_ofertas_v1_JOSE_rapport', JSON.stringify([
+        { id: 'a_2026-11-25', ofertaId: 'a', fecha: '2026-11-25', cliente: 'NOVIEMBRE SL', importe: 225, poblacion: 'Sant Pere', gestor: 'CESPA', comercial: 'JOSE', creado: '2026-11-25T10:00:00Z' },
+        { id: 'b_2026-12-29', ofertaId: 'b', fecha: '2026-12-29', cliente: 'DICIEMBRE SL', importe: 100, poblacion: 'Figueres', gestor: 'GRISMA', comercial: 'JOSE', creado: '2026-12-29T10:00:00Z' }]));
+      localStorage.setItem('libreta_ofertas_v1_JOSE_rapport_ini', '1'); });
+    await p.reload(); await entrar(p);
+    await p.click('#btnEnviada'); await p.waitForTimeout(200);
+    await p.click('#btnMenu'); await p.click('#btnRapport'); await p.waitForTimeout(150);
+    const chips = (await p.locator('#rpPeriodo button').allTextContents()).map(x => x.trim());
+    ok(JSON.stringify(chips) === JSON.stringify(['Acumulado 2027', 'Esta semana', 'Semana anterior', 'Año 2026']), 'periodos: ' + JSON.stringify(chips));
+    let info = await p.textContent('#rpInfo'); ok(info.startsWith('1 envío · 10,00 €'), 'el acumulado de 2027 empieza de cero: ' + info.slice(0, 40));
+    await p.click('#rpPeriodo [data-p="anterior"]'); info = await p.textContent('#rpInfo'); ok(info.startsWith('1 envío · 100,00 €'), 'semana anterior (29/12/2026) sigue visible: ' + info);
+    await p.click('#rpPeriodo [data-p="y2026"]'); info = await p.textContent('#rpInfo'); ok(info.startsWith('2 envíos · 325,00 €'), '2026 completo se puede ver: ' + info.slice(0, 40));
+    const dl = p.waitForEvent('download'); await p.click('#rpDesc'); const d = await dl; await d.saveAs('/tmp/rapport-2026.xlsx');
+    ok(d.suggestedFilename() === 'RAPPORT SEMANA - JOSE - 2026.xlsx', 'descarga de 2026: ' + d.suggestedFilename());
+    ok(errs.length === 0, 'sin errores JS'); await ctx.close(); }
+
   console.log('— Todos los controles (prueba de humo)');
   { const { ctx, p, errs } = await nueva(b); await entrar(p);
     await p.fill('#empresa', 'HUMO SL'); await p.fill('#email', 'a@b.com'); await p.fill('#telefono', '972520011');
@@ -156,7 +178,8 @@ async function nueva(b, opts = {}) {
     await paso('resumen', async () => { await p.click('#btnMenu'); await p.click('#btnResumen'); await p.click('#mResumen [data-close]'); });
     await paso('ver todas', async () => { await p.click('#btnMenu'); await p.click('#btnTodas'); await p.click('#mTodas [data-close]'); });
     await paso('excel', async () => { const dl = p.waitForEvent('download'); await p.click('#btnMenu'); await p.click('#btnExcel'); await p.click('#xlDesc'); await (await dl).saveAs('/tmp/todo.xlsx'); });
-    await paso('rapport', async () => { const dl = p.waitForEvent('download'); await p.click('#btnMenu'); await p.click('#btnExcel'); await p.click('#rpPeriodo [data-p="todo"]'); await p.click('#rpDesc'); await (await dl).saveAs('/tmp/rapport.xlsx'); });
+    await paso('rapport desde el menú', async () => { const dl = p.waitForEvent('download'); await p.click('#btnMenu'); await p.click('#btnRapport'); await p.click('#rpDesc'); await (await dl).saveAs('/tmp/rapport.xlsx'); });
+    await paso('rapport desde Exportar a Excel', async () => { await p.click('#btnMenu'); await p.click('#btnExcel'); await p.click('#xlRapport'); if (!await p.locator('#mRapport').isVisible()) throw new Error('no abre'); await p.click('#mRapport [data-close]'); });
     await paso('copia de seguridad', async () => { const dl = p.waitForEvent('download'); await p.click('#btnMenu'); await p.click('#btnExport'); await dl; });
     await paso('navegar', async () => { await p.click('#btnNew'); await p.click('#btnPrev'); await p.click('#btnLast'); });
     await paso('cambiar de usuario', async () => { await p.click('#btnMenu'); await p.click('#btnLogout'); await p.waitForTimeout(200); if (!await p.locator('#login').isVisible()) throw new Error('no vuelve'); });
