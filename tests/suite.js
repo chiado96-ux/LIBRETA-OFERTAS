@@ -116,23 +116,31 @@ async function nueva(b, opts = {}) {
 
   console.log('— Frases según el tiempo');
   { const casos = [
-      ['lluvia prevista', meteo(14, 3, 70), /No te mojes/],
-      ['lloviendo ahora', meteo(12, 61), /paraguas/],
-      ['tormenta', meteo(18, 95), /tormenta/],
-      ['nieve', meteo(-1, 73), /nevar/],
-      ['tramontana', meteo(15, 1, 0, { wind_gusts_10m: 75 }), /viento/],
-      ['calor', meteo(34, 0), /calor/],
-      ['niebla', meteo(11, 45), /niebla/],
-      ['sol', meteo(20, 0), /estupendo/],
-      ['nublado templado', meteo(17, 3), /Buen día/],
-      ['frío pero lloverá (manda la lluvia)', meteo(4, 3, 80), /No te mojes/] ];
-    for (const [n, d, re] of casos) {
+      ['lluvia prevista', meteo(14, 3, 70), /No te mojes/, 'lluvia'],
+      ['lloviendo ahora', meteo(12, 61), /paraguas/, 'lluvia'],
+      ['tormenta', meteo(18, 95), /tormenta/, 'lluvia'],
+      ['nieve', meteo(-1, 73), /nevar/, 'frio'],
+      ['tramontana', meteo(15, 1, 0, { wind_gusts_10m: 75 }), /viento/, 'normal'],
+      ['calor', meteo(34, 0), /calor/, 'calor'],
+      ['niebla', meteo(11, 45), /niebla/, 'normal'],
+      ['sol', meteo(20, 0), /estupendo/, 'normal'],
+      ['nublado templado', meteo(17, 3), /Buen día/, 'normal'],
+      ['frío pero lloverá (manda la lluvia)', meteo(4, 3, 80), /No te mojes/, 'lluvia'],
+      ['9,4 °C (se ve 9)', meteo(9.4, 2), / 9 °C/, 'frio'],
+      ['9,6 °C (se ve 10)', meteo(9.6, 2), / 10 °C/, 'normal'],
+      ['27,4 °C (se ve 27)', meteo(27.4, 2), / 27 °C/, 'normal'],
+      ['27,6 °C (se ve 28)', meteo(27.6, 0), / 28 °C/, 'calor'] ];
+    for (const [n, d, re, imgEsperada] of casos) {
       const { ctx, p, errs } = await nueva(b, { viewport: { width: 390, height: 844 } });   // sin permiso de ubicación → Girona
       let pedida = ''; await p.route(/open-meteo/, r => { pedida = r.request().url(); r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
       await p.click('#users [data-u="JOSE"]'); for (const k of '5555') await p.click(`#pad button:text-is("${k}")`);
       await p.waitForSelector('#bvTiempo.on', { timeout: 9000 }).catch(() => {});
       const t = (await p.innerText('#bvTiempo')).replace(/\s+/g, ' ');
-      ok(re.test(t) && /latitude=41\.98/.test(pedida), `${n}: "${t}"`); ok(errs.length === 0, `${n}: sin errores JS`); await ctx.close(); } }
+      ok(re.test(t) && /latitude=41\.98/.test(pedida), `${n}: "${t}"`);
+      await p.waitForFunction(e => (document.querySelector('#bienvenida .bv-img').dataset.tipo || 'normal') === e && getComputedStyle(document.querySelector('#bienvenida .bv-img')).opacity === '1', imgEsperada, { timeout: 3000 }).catch(() => {});
+      const tipo = await p.$eval('#bienvenida .bv-img', i => ({ t: i.dataset.tipo || 'normal', w: i.naturalWidth, src: i.getAttribute('src').slice(0, 20) }));
+      ok(tipo.t === imgEsperada && tipo.w === 720, `${n}: imagen ${tipo.t} (${tipo.src})`);
+      if (['lluvia prevista', 'nieve', 'calor'].includes(n)) await p.screenshot({ path: `/tmp/bv-${imgEsperada}.png` }); ok(errs.length === 0, `${n}: sin errores JS`); await ctx.close(); } }
   { const { ctx, p, errs } = await nueva(b);   // la API falla → no sale nada y se entra igual
     await p.click('#users [data-u="JOSE"]'); for (const k of '5555') await p.click(`#pad button:text-is("${k}")`);
     await p.waitForTimeout(1500);

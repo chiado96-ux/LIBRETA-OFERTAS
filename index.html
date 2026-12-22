@@ -388,7 +388,7 @@
     background:radial-gradient(70% 55% at 50% 42%,#00285c 0%,#001c49 45%,#001236 100%);cursor:pointer;overflow:hidden}
   #bienvenida.on{display:flex;animation:bvIn .35s ease both}
   #bienvenida.fuera{animation:bvOut .4s ease both}
-  #bienvenida .bv-img{width:min(82vw,58vh,560px);height:auto;aspect-ratio:1;display:block;
+  #bienvenida .bv-img{transition:opacity .35s ease;width:min(82vw,58vh,560px);height:auto;aspect-ratio:1;display:block;
     -webkit-mask-image:radial-gradient(closest-side,#000 62%,rgba(0,0,0,.6) 80%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,rgba(0,0,0,.6) 80%,transparent 100%);
     animation:bvPop .7s cubic-bezier(.2,.9,.3,1.2) both}
   #bienvenida .bv-txt{text-align:center;color:#fff;animation:bvSube .6s .25s ease both}
@@ -541,7 +541,7 @@
       <button class="ghost" data-k="clear">Borrar</button><button>0</button><button class="ghost" data-k="back">⌫</button>
     </div>
     </div>
-    <div class="lfoot">v5.13</div>
+    <div class="lfoot">v5.14</div>
   </div>
 </div>
 <header>
@@ -1940,9 +1940,23 @@ function fraseTiempo(d){
   else if(code<=1)                                f="☀️ ¡Hace un día estupendo!";
   else                                            f="⛅ Buen día para visitar clientes.";
   return {f, t}; }
-async function mostrarTiempo(){ const p=$("#bvTiempo"); p.classList.remove("on"); p.textContent="";
+/* Imagen del robot según el tiempo: lluvia > frío (<10 °C o nieve) > calor (≥28 °C) > normal */
+const BV_IMG={ lluvia:"img/lluvia.jpg", frio:"img/frio.jpg", calor:"img/calor.jpg" };
+let bvNormal=null;
+function imagenTiempo(d){ const c=d&&d.current; if(!c || typeof c.temperature_2m!=="number") return null;
+  const code=c.weather_code, t=Math.round(c.temperature_2m);   // la misma cifra que se ve en pantalla
+  const hc=(d.hourly&&d.hourly.weather_code)||[], hp=((d.hourly&&d.hourly.precipitation_probability)||[]).filter(v=>typeof v==="number");
+  const llueve=x=>(x>=51&&x<=67)||(x>=80&&x<=82)||x>=95, nieva=x=>(x>=71&&x<=77)||x===85||x===86;
+  if(llueve(code) || c.precipitation>0 || hc.some(llueve) || Math.max(0,...hp)>=50) return "lluvia";
+  if(nieva(code) || hc.some(nieva) || t<10) return "frio";
+  if(t>=28) return "calor";
+  return "normal"; }
+function ponerImagen(tipo){ const img=$("#bienvenida .bv-img"); if(!bvNormal) bvNormal=img.getAttribute("src");
+  const src= tipo && BV_IMG[tipo] ? BV_IMG[tipo] : bvNormal; if(img.getAttribute("src")===src) return;
+  const pre=new Image(); pre.onload=()=>{ img.style.opacity="0"; setTimeout(()=>{ img.src=src; img.dataset.tipo=tipo||"normal"; img.style.opacity=""; },350); }; pre.src=src; }
+async function mostrarTiempo(){ const p=$("#bvTiempo"); p.classList.remove("on"); p.textContent=""; ponerImagen("normal");
   const d=await leerTiempo(); const r=fraseTiempo(d); if(!r || !$("#bienvenida").classList.contains("on")) return;
-  p.textContent=r.f; const s=document.createElement("small"); s.textContent=r.t+" °C ahora"; p.appendChild(s); p.classList.add("on"); }
+  ponerImagen(imagenTiempo(d)); p.textContent=r.f; const s=document.createElement("small"); s.textContent=r.t+" °C ahora"; p.appendChild(s); p.classList.add("on"); }
 function entrar(nombre, conSaludo){ if(conSaludo) bienvenida(nombre, ()=>setTimeout(comprobarAvisos,300)); usuario=nombre; KEY="libreta_ofertas_v1_"+nombre; try{ sessionStorage.setItem("libreta_usuario",nombre); }catch(e){}
   $("#who").textContent=nombre; $("#login").classList.add("hidden"); pin=""; renderDots(); load(); loadAvisos(); loadRapport(); render(); renderBadge(); if(!conSaludo) setTimeout(comprobarAvisos,800); }
 function salir(){ save(true); rapport=[]; RKEY=""; document.body.classList.remove("est-no","est-enviada"); $("#banner").classList.remove("on"); avisos=[]; renderBadge(); usuario=null; try{ sessionStorage.removeItem("libreta_usuario"); }catch(e){} selUser=null; pin=""; renderUsers(); renderDots(); $("#login").classList.remove("hidden"); }
