@@ -6,6 +6,7 @@ const { chromium } = require('playwright'); const path = require('path');
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     const t0 = Date.now(); await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
     ok(await p.locator('#arranque').isVisible(), `${w}px: al abrir sale la pantalla MARRONATOR`);
+    await p.waitForTimeout(1000);   // esperar a que el robot termine de crecer
     const g = await p.evaluate(() => { const e = document.querySelector('#arranque'); const r = e.getBoundingClientRect(); const t = document.createRange(); t.selectNodeContents(e.querySelector('.ar-marca')); const x = t.getBoundingClientRect();
       const img = e.querySelector('.ar-img'); return { full: Math.abs(r.width - innerWidth) <= 1 && Math.abs(r.height - innerHeight) <= 1, titulo: x.left >= 4 && x.right <= innerWidth - 4, img: img.naturalWidth, iw: img.getBoundingClientRect().width / Math.min(innerWidth, innerHeight) }; });
     ok(g.full && g.titulo, `${w}px: pantalla completa y el título cabe`);
