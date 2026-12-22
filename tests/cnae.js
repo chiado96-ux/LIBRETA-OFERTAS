@@ -14,13 +14,13 @@ const { chromium } = require('playwright'); const path=require('path');
   if(w===390){ await p.$eval('#cnae',e=>e.scrollIntoView({block:'center'})); await p.screenshot({path:'/tmp/cnae.png'});
     // nueva oferta vacía → se apaga; volver → se enciende
     await p.click('#btnNueva').catch(()=>{}); }
-  ok(await p.getAttribute('#buscarSdr','href')==='https://sdr.arc.cat/sdr/ListNimas.do' && !(await p.locator('#buscarSdr.off').count()), `${w}px: botón SDR activo`);
+  ok(await p.getAttribute('#buscarSdr','href')==='https://sdr.arc.cat/sdr/ListNimas.do?cercaNif=B55318794' && !(await p.locator('#buscarSdr.off').count()), `${w}px: botón SDR activo`);
   const gp=await p.$eval('#cprod',e=>{const t=e.closest('.tel').getBoundingClientRect();return {ta:e.getBoundingClientRect().width,r:t.right,vw:innerWidth}});
   ok(gp.ta>=70 && gp.r<=gp.vw, `${w}px: campo C. productor usable (${Math.round(gp.ta)}px)`);
   await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:'file://'}).catch(()=>{});
   const [pop]=await Promise.all([ctx.waitForEvent('page',{timeout:3000}).catch(()=>null), p.click('#buscarSdr')]);
   if(pop) await pop.close().catch(()=>{});
   await p.waitForTimeout(300); const t=await p.textContent('#toast');
-  ok(/B55318794/.test(t) && /CERCAR/.test(t), `${w}px: aviso "${t}"`);
+  ok(/Codis/.test(t), `${w}px: aviso "${t}"`);
   ok(errs.length===0, `${w}px: sin errores ${errs.join('|')}`); await ctx.close(); }
  await b.close(); console.log(fallo? fallo+' FALLOS':'OK'); })();
