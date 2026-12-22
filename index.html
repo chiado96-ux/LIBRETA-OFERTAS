@@ -411,6 +411,25 @@
   .pick img,.pick svg{width:72px;height:72px}
   .pick small{color:var(--muted);font-size:11px}
   .pick.sel{border-color:var(--accent);background:var(--accent-soft)}
+  /* ---------- Menú tipo pantalla de inicio ---------- */
+  .modal.launcher{padding:0;background:radial-gradient(120% 80% at 50% 0%,#0b3a7a 0%,#04214f 55%,#011536 100%);align-items:stretch}
+  .modal.launcher.open{animation:lIn .18s ease-out both}
+  @keyframes lIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){ .modal.launcher.open{animation:none} }
+  .lsheet{width:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 20px);overflow-y:auto}
+  .ltop{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+  .lmarca{color:#ffd21a;font-weight:800;font-size:20px;letter-spacing:1px}
+  .lquien{color:#9fbbe0;font-size:13px;margin-top:2px}
+  .ltop .ibtn{background:rgba(255,255,255,.12);border-color:transparent}
+  .ltop .ibtn svg{stroke:#fff}
+  .lgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px}
+  @media(min-width:560px){ .lgrid{grid-template-columns:repeat(5,1fr)} }
+  @media(min-width:700px){ .lgrid{grid-template-columns:repeat(6,1fr)} }
+  .lgrid .app{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0}
+  .lgrid .ico{width:clamp(56px,16vw,66px);height:clamp(56px,16vw,66px);border-radius:22%;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,7.6vw,31px);line-height:1;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s}
+  .lgrid .app:active .ico{transform:scale(.9)}
+  .lgrid .lbl{color:#fff;font-size:12px;font-weight:500;line-height:1.2;text-align:center;max-width:84px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+  .lgrid .app.dangerb .lbl{color:#ffc2c2}
   .menu{display:flex;flex-direction:column;gap:8px}
   .menu button{height:48px;border:1px solid var(--line);border-radius:12px;background:#fbfbfa;text-align:left;padding:0 14px;display:flex;align-items:center;gap:10px}
   .menu button.dangerb{color:var(--danger)}
@@ -578,7 +597,7 @@
       <button class="ghost" data-k="clear">Borrar</button><button>0</button><button class="ghost" data-k="back">⌫</button>
     </div>
     </div>
-    <div class="lfoot">v5.18</div>
+    <div class="lfoot">v5.19</div>
   </div>
 </div>
 <header>
@@ -893,24 +912,24 @@
 </div>
 
 <!-- Menú -->
-<div class="modal" id="mMenu">
-  <div class="sheet" style="max-width:420px">
-    <div class="top"><h3>Opciones</h3><button class="ibtn" data-close><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="body menu">
-      <button id="btnResumen">📈&nbsp; Resumen</button>
-      <button id="btnTodas">☰&nbsp; Ver todas las ofertas</button>
-      <button id="btnMapa">🗺️&nbsp; Mapa de clientes</button>
-      <button id="btnCompa">👥&nbsp; Enviar a un compañero</button>
-      <button id="btnRecibir">📥&nbsp; Recibir de un compañero</button>
+<div class="modal launcher" id="mMenu">
+  <div class="lsheet">
+    <div class="ltop"><div><div class="lmarca">MARRONATOR</div><div class="lquien" id="lQuien"></div></div><button class="ibtn" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="lgrid">
+      <button id="btnMapa" class="app"><span class="ico" style="background:linear-gradient(145deg,#34c759,#1f8f45)">🗺️</span><span class="lbl">Mapa de clientes</span></button>
+      <button id="btnRapport" class="app"><span class="ico" style="background:linear-gradient(145deg,#5b8def,#2f5fd0)">📊</span><span class="lbl">Rapport semanal</span></button>
+      <button id="btnTodas" class="app"><span class="ico" style="background:linear-gradient(145deg,#ffb340,#f08a00)">📋</span><span class="lbl">Todas las ofertas</span></button>
+      <button id="btnResumen" class="app"><span class="ico" style="background:linear-gradient(145deg,#a78bfa,#7c4ddb)">📈</span><span class="lbl">Resumen</span></button>
+      <button id="btnExcel" class="app"><span class="ico" style="background:linear-gradient(145deg,#2fbf71,#16804a)">📑</span><span class="lbl">Exportar a Excel</span></button>
+      <button id="btnCompa" class="app"><span class="ico" style="background:linear-gradient(145deg,#38bdf8,#0b84c7)">👥</span><span class="lbl">Enviar a compañero</span></button>
+      <button id="btnRecibir" class="app"><span class="ico" style="background:linear-gradient(145deg,#22d3ee,#0891b2)">📥</span><span class="lbl">Recibir de compañero</span></button>
+      <button id="btnDup" class="app"><span class="ico" style="background:linear-gradient(145deg,#94a3b8,#5f6f86)">⧉</span><span class="lbl">Duplicar oferta</span></button>
+      <button id="btnExport" class="app"><span class="ico" style="background:linear-gradient(145deg,#fbbf24,#d99300)">💾</span><span class="lbl">Copia de seguridad</span></button>
+      <button id="btnImport" class="app"><span class="ico" style="background:linear-gradient(145deg,#f472b6,#d1347f)">♻️</span><span class="lbl">Restaurar copia</span></button>
+      <button id="btnLogout" class="app"><span class="ico" style="background:linear-gradient(145deg,#64748b,#334155)">⇄</span><span class="lbl">Cambiar de usuario</span></button>
+      <button id="btnDelete" class="app dangerb"><span class="ico" style="background:linear-gradient(145deg,#f87171,#c81e1e)">🗑</span><span class="lbl">Eliminar oferta</span></button>
       <input type="file" id="fileRecibir" accept=".json,.txt,application/json,text/plain" style="display:none">
-      <button id="btnDup">⧉&nbsp; Duplicar esta oferta</button>
-      <button id="btnLogout">⇄&nbsp; Cambiar de usuario</button>
-      <button id="btnRapport">📊&nbsp; Rapport semanal</button>
-      <button id="btnExcel">📑&nbsp; Exportar todo a Excel</button>
-      <button id="btnExport">⇩&nbsp; Copia de seguridad (exportar todo)</button>
-      <button id="btnImport">⇧&nbsp; Restaurar copia de seguridad</button>
       <input type="file" id="fileImport" accept="application/json,.json" style="display:none">
-      <button id="btnDelete" class="dangerb">🗑&nbsp; Eliminar esta oferta</button>
     </div>
   </div>
 </div>
@@ -1667,6 +1686,7 @@ $("#xlEnviar").addEventListener("click",()=>lanzarExcel("enviar"));
 /* =========================================================
    MENÚ: duplicar, exportar, importar, eliminar
    ========================================================= */
+$("#btnMenu").addEventListener("click",()=>{ const q=$("#lQuien"); if(q) q.textContent=usuario? "Hola, "+nombreBonito(usuario) : ""; });
 $("#btnMenu").addEventListener("click",()=>open("#mMenu"));
 $("#btnDup").addEventListener("click",()=>{ const c=JSON.parse(JSON.stringify(ofertas[idx])); c.id=nuevaOferta().id; c.creada=c.modificada=new Date().toISOString(); c.empresa=c.empresa? c.empresa+" (copia)":""; c.resultado=null; c.motivo=""; c.resultadoEl=""; c.visitas=[]; delete c.geo; delete c.geoAuto; ofertas.splice(idx+1,0,c); close("#mMenu"); go(idx+1,1); toast("Oferta duplicada"); });
 $("#btnExport").addEventListener("click",async()=>{
