@@ -1,12 +1,16 @@
 {
-  "name": "Libreta de Ofertas",
-  "short_name": "Ofertas",
+  "name": "MARRONATOR",
+  "short_name": "MARRONATOR",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f4f5f3",
+  "background_color": "#001c49",
   "theme_color": "#1f5f3f",
   "lang": "es",
-  "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
 }
