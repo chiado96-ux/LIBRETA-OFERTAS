@@ -541,7 +541,7 @@
       <button class="ghost" data-k="clear">Borrar</button><button>0</button><button class="ghost" data-k="back">⌫</button>
     </div>
     </div>
-    <div class="lfoot">v5.12</div>
+    <div class="lfoot">v5.13</div>
   </div>
 </div>
 <header>
@@ -591,7 +591,7 @@
       <div class="f c3"><label for="provincia">Provincia</label><textarea class="auto" rows="1" id="provincia" data-k="provincia" autocomplete="off"></textarea></div>
 
       <div class="c12 subt">Dirección fiscal <label class="chk"><input type="checkbox" id="mismaDir"><span>Es la misma que el centro productor</span></label></div>
-      <div class="f c8 dirF"><label for="calleF">Calle</label><div class="tel"><textarea class="auto" rows="1" id="calleF" data-k="calleF" autocomplete="off"></textarea><a id="mapaF" class="off" href="#" target="_blank" rel="noopener" aria-label="Abrir la dirección fiscal en Google Maps"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a></div></div>
+      <div class="f c8 dirF"><label for="calleF">Calle</label><div class="tel"><textarea class="auto" rows="1" id="calleF" data-k="calleF" autocomplete="off"></textarea><a id="mapaF" class="off" href="#" target="_blank" rel="noopener" aria-label="Abrir la dirección fiscal en Google Maps"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a><a id="buscarFiscal" class="off" href="#" target="_blank" rel="noopener" aria-label="Buscar en Google el domicilio fiscal de este NIF" title="Buscar el domicilio fiscal de este NIF"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a></div></div>
       <div class="f c4 dirF"><label for="numeroF">Número</label><textarea class="auto" rows="1" id="numeroF" data-k="numeroF" autocomplete="off"></textarea></div>
       <div class="f c3 dirF"><label for="cpF">Código postal</label><textarea class="auto" rows="1" id="cpF" data-k="cpF" inputmode="numeric" autocomplete="off"></textarea></div>
       <div class="f c6 dirF"><label for="poblacionF">Población</label><textarea class="auto" rows="1" id="poblacionF" data-k="poblacionF" autocomplete="off"></textarea></div>
@@ -1087,9 +1087,11 @@ function nifValido(n){ return /^[A-Z0-9]{8,10}$/.test(n); }
 function nifLimpio(){ return (ofertas[idx].nif||"").toUpperCase().replace(/[\s.\-]/g,""); }
 function actualizarCnae(){ const n=nifLimpio(); const s=$("#buscarSdr");
   if(nifValido(n)){ s.href="https://sdr.arc.cat/sdr/ListNimas.do?cercaNif="+encodeURIComponent(n); s.classList.remove("off"); } else { s.href="https://sdr.arc.cat/sdr/ListNimas.do"; s.classList.add("off"); }
+  const f=$("#buscarFiscal"); if(nifValido(n)){ f.href="https://www.google.com/search?q="+encodeURIComponent("Domicilio fiscal de la empresa con NIF "+n); f.classList.remove("off"); } else { f.href="#"; f.classList.add("off"); }
   const a=$("#buscarCnae");
   if(nifValido(n)){ a.href="https://www.google.com/search?q="+encodeURIComponent("CNAE principal de la empresa con NIF "+n); a.classList.remove("off"); } else { a.href="#"; a.classList.add("off"); } }
 $("#buscarCnae").addEventListener("click",e=>{ if($("#buscarCnae").classList.contains("off")) e.preventDefault(); });
+$("#buscarFiscal").addEventListener("click",e=>{ if($("#buscarFiscal").classList.contains("off")) e.preventDefault(); });
 async function copiarTexto(t){ try{ await navigator.clipboard.writeText(t); return true; }catch(e){
   try{ const x=document.createElement("textarea"); x.value=t; x.setAttribute("readonly",""); x.style.position="fixed"; x.style.opacity="0"; document.body.appendChild(x); x.select(); const ok=document.execCommand("copy"); x.remove(); return ok; }catch(_){ return false; } } }
 $("#buscarSdr").addEventListener("click",e=>{ if($("#buscarSdr").classList.contains("off")){ e.preventDefault(); return; }

@@ -22,5 +22,9 @@ const { chromium } = require('playwright'); const path=require('path');
   if(pop) await pop.close().catch(()=>{});
   await p.waitForTimeout(300); const t=await p.textContent('#toast');
   ok(/Codis/.test(t), `${w}px: aviso "${t}"`);
+  ok(await p.getAttribute('#buscarFiscal','href')==='https://www.google.com/search?q=Domicilio%20fiscal%20de%20la%20empresa%20con%20NIF%20B55318794', `${w}px: botón domicilio fiscal`);
+  const gf=await p.$eval('#calleF',e=>{const t=e.closest('.tel').getBoundingClientRect();return {ta:e.getBoundingClientRect().width,r:t.right,vw:innerWidth}});
+  ok(gf.ta>=120 && gf.r<=gf.vw, `${w}px: calle fiscal usable (${Math.round(gf.ta)}px)`);
+  if(w===390){ await p.$eval('#calleF',e=>e.scrollIntoView({block:'center'})); await p.screenshot({path:'/tmp/fiscal.png'}); }
   ok(errs.length===0, `${w}px: sin errores ${errs.join('|')}`); await ctx.close(); }
  await b.close(); console.log(fallo? fallo+' FALLOS':'OK'); })();
