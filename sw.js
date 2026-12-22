@@ -1,4 +1,4 @@
-const CACHE = "libreta-v61";
+const CACHE = "libreta-v62";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.png", "./icon-192.png", "./icon-maskable.png", "./apple-touch-icon.png", "./img/lluvia.jpg", "./img/frio.jpg", "./img/calor.jpg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

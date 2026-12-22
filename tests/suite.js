@@ -205,6 +205,7 @@ async function nueva(b, opts = {}) {
     ok(n.length === 1 && n[0].startsWith('SCRAP SL'), 'filtro scrap: ' + JSON.stringify(n));
     await p.fill('#q', '17470'); n = await nombres(); ok(n.length === 1, 'scrap + CP combinados: ' + JSON.stringify(n));
     await p.fill('#q', 'hierros'); n = await nombres(); ok(n.length === 1, 'busca por empresa de scrap');
+    if (await p.locator('#sFiltros').isHidden()) await p.click('#sFiltrosBtn');   // al escribir, los filtros se pliegan
     await p.click('#fLimpiar'); n = await nombres(); ok(n.length === 2, 'limpiar quita el filtro scrap');
     await p.click('#mSearch [data-close]');
     await p.reload(); await p.waitForTimeout(400);
