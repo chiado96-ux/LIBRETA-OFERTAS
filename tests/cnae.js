@@ -8,7 +8,7 @@ const { chromium } = require('playwright'); const path=require('path');
   ok(await p.locator('#buscarCnae.off').count()===1, `${w}px: sin NIF el botón está apagado`);
   await p.fill('#nif','b-55318794 '); await p.dispatchEvent('#nif','input');
   const href=await p.getAttribute('#buscarCnae','href');
-  ok(href==='https://www.google.com/search?q=CNAE%20de%20la%20empresa%20con%20NIF%20B55318794', `${w}px: enlace ${href}`);
+  ok(href==='https://www.google.com/search?q=CNAE%20principal%20de%20la%20empresa%20con%20NIF%20B55318794', `${w}px: enlace ${href}`);
   const g=await p.$eval('#cnae',e=>{const t=e.closest('.tel').getBoundingClientRect();return {ta:e.getBoundingClientRect().width,r:t.right,vw:innerWidth}});
   ok(g.ta>=70 && g.r<=g.vw, `${w}px: campo CNAE usable (${Math.round(g.ta)}px) y sin desbordar`);
   if(w===390){ await p.$eval('#cnae',e=>e.scrollIntoView({block:'center'})); await p.screenshot({path:'/tmp/cnae.png'});
