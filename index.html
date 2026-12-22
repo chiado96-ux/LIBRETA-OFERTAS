@@ -541,7 +541,7 @@
       <button class="ghost" data-k="clear">Borrar</button><button>0</button><button class="ghost" data-k="back">⌫</button>
     </div>
     </div>
-    <div class="lfoot">v5.10</div>
+    <div class="lfoot">v5.11</div>
   </div>
 </div>
 <header>
@@ -576,7 +576,7 @@
       <div class="f c4"><label for="nif">NIF</label><textarea class="auto" rows="1" id="nif" data-k="nif" autocapitalize="characters" autocomplete="off"></textarea></div>
       <div class="f c3"><label for="codemp">Cód. empresa</label><textarea class="auto" rows="1" id="codemp" data-k="codemp" autocapitalize="characters" autocomplete="off"></textarea></div>
       <div class="f c3"><label for="cnae">CNAE</label><div class="tel"><textarea class="auto" rows="1" id="cnae" data-k="cnae" autocapitalize="characters" autocomplete="off"></textarea><a id="buscarCnae" class="off" href="#" target="_blank" rel="noopener" aria-label="Buscar en Google el CNAE principal de este NIF" title="Buscar el CNAE principal de este NIF"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a></div></div>
-      <div class="f c3"><label for="cprod">C. productor</label><textarea class="auto" rows="1" id="cprod" data-k="cprod" autocapitalize="characters" autocomplete="off"></textarea></div>
+      <div class="f c3"><label for="cprod">C. productor</label><div class="tel"><textarea class="auto" rows="1" id="cprod" data-k="cprod" autocapitalize="characters" autocomplete="off"></textarea><a id="buscarSdr" class="off" href="https://sdr.arc.cat/sdr/ListNimas.do" target="_blank" rel="noopener" aria-label="Buscar el código de productor en SDR (copia el NIF)" title="Buscar en SDR (copia el NIF)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a></div></div>
       <div class="c12" id="dupAviso" style="display:none"></div>
       <div class="f c3"><label for="gestor">Gestor actual</label><textarea class="auto" rows="1" id="gestor" data-k="gestor" autocapitalize="characters" autocomplete="off"></textarea></div>
       <div class="f c6"><label for="telefono">Teléfono</label><div class="tel"><textarea class="auto" rows="1" id="telefono" data-k="telefono" inputmode="tel" autocomplete="off"></textarea><a id="llamar" class="off" href="#" aria-label="Llamar"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a></div></div>
@@ -1084,9 +1084,14 @@ function urlMapa(calle,numero,cp,pob,prov){ const partes=[[calle,numero].filter(
   if(!partes.length || !((pob||"").trim()||(cp||"").trim())) return null;
   return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(partes.join(", ")+", España"); }
 function nifValido(n){ return /^[A-Z0-9]{8,10}$/.test(n); }
-function actualizarCnae(){ const n=(ofertas[idx].nif||"").toUpperCase().replace(/[\s.\-]/g,""); const a=$("#buscarCnae");
+function nifLimpio(){ return (ofertas[idx].nif||"").toUpperCase().replace(/[\s.\-]/g,""); }
+function actualizarCnae(){ const n=nifLimpio(); $("#buscarSdr").classList.toggle("off", !nifValido(n)); const a=$("#buscarCnae");
   if(nifValido(n)){ a.href="https://www.google.com/search?q="+encodeURIComponent("CNAE principal de la empresa con NIF "+n); a.classList.remove("off"); } else { a.href="#"; a.classList.add("off"); } }
 $("#buscarCnae").addEventListener("click",e=>{ if($("#buscarCnae").classList.contains("off")) e.preventDefault(); });
+async function copiarTexto(t){ try{ await navigator.clipboard.writeText(t); return true; }catch(e){
+  try{ const x=document.createElement("textarea"); x.value=t; x.setAttribute("readonly",""); x.style.position="fixed"; x.style.opacity="0"; document.body.appendChild(x); x.select(); const ok=document.execCommand("copy"); x.remove(); return ok; }catch(_){ return false; } } }
+$("#buscarSdr").addEventListener("click",e=>{ if($("#buscarSdr").classList.contains("off")){ e.preventDefault(); return; }
+  const n=nifLimpio(); copiarTexto(n).then(ok=>toast(ok? "NIF "+n+" copiado: pégalo en «Nif de l'empresa» y pulsa CERCAR" : "Escribe el NIF "+n+" en «Nif de l'empresa» y pulsa CERCAR")); });
 function actualizarMapa(){ actualizarCnae(); const o=ofertas[idx];
   const u1=(o.geo&&o.geo.lat!=null)? "https://www.google.com/maps/search/?api=1&query="+o.geo.lat+","+o.geo.lon : urlMapa(o.calle,o.numero,o.cp,o.poblacion,o.provincia); const a1=$("#mapa");
   if(u1){ a1.href=u1; a1.classList.remove("off"); } else { a1.href="#"; a1.classList.add("off"); }

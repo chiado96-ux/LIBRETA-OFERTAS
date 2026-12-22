@@ -1,7 +1,7 @@
 const { chromium } = require('playwright'); const path=require('path');
 (async()=>{ const b=await chromium.launch(); let fallo=0; const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m); if(!c) fallo++;};
  for (const w of [320,390,768,1100]) {
-  const ctx=await b.newContext({viewport:{width:w,height:900}}); await ctx.route(/open-meteo|nominatim/,r=>r.abort());
+  const ctx=await b.newContext({viewport:{width:w,height:900}}); await ctx.route(/open-meteo|nominatim|sdr\.arc|google/,r=>r.abort());
   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+path.resolve(__dirname,'..','index.html'));
   await p.click('#users [data-u="JOSE"]'); for (const k of '5555') await p.click(`#pad button:text-is("${k}")`); await p.click('#bienvenida'); await p.waitForTimeout(500);
@@ -14,5 +14,13 @@ const { chromium } = require('playwright'); const path=require('path');
   if(w===390){ await p.$eval('#cnae',e=>e.scrollIntoView({block:'center'})); await p.screenshot({path:'/tmp/cnae.png'});
     // nueva oferta vacía → se apaga; volver → se enciende
     await p.click('#btnNueva').catch(()=>{}); }
+  ok(await p.getAttribute('#buscarSdr','href')==='https://sdr.arc.cat/sdr/ListNimas.do' && !(await p.locator('#buscarSdr.off').count()), `${w}px: botón SDR activo`);
+  const gp=await p.$eval('#cprod',e=>{const t=e.closest('.tel').getBoundingClientRect();return {ta:e.getBoundingClientRect().width,r:t.right,vw:innerWidth}});
+  ok(gp.ta>=70 && gp.r<=gp.vw, `${w}px: campo C. productor usable (${Math.round(gp.ta)}px)`);
+  await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:'file://'}).catch(()=>{});
+  const [pop]=await Promise.all([ctx.waitForEvent('page',{timeout:3000}).catch(()=>null), p.click('#buscarSdr')]);
+  if(pop) await pop.close().catch(()=>{});
+  await p.waitForTimeout(300); const t=await p.textContent('#toast');
+  ok(/B55318794/.test(t) && /CERCAR/.test(t), `${w}px: aviso "${t}"`);
   ok(errs.length===0, `${w}px: sin errores ${errs.join('|')}`); await ctx.close(); }
  await b.close(); console.log(fallo? fallo+' FALLOS':'OK'); })();
