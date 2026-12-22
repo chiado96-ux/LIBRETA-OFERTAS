@@ -72,6 +72,41 @@
   .empresas .enviada{width:48px;height:44px;padding:0;color:var(--muted);flex-direction:column;gap:0;font-size:9px;letter-spacing:.3px;line-height:1}
   .empresas .enviada svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
   .empresas .enviada.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(31,95,63,.35)}
+  .resultado{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:1100px;margin:-6px auto 16px}
+  .resultado .lbl{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .resultado .seg button{height:38px;min-width:54px;padding:0 10px}
+  #segRes button[data-r="ganado"].on{background:#d4a017;color:#fff}
+  #segRes button[data-r="perdido"].on{background:#b42318;color:#fff}
+  #segRes button[data-r=""].on{background:#8a948e;color:#fff}
+  .resinfo{font-size:13px;color:var(--muted);flex:1 1 100%;min-height:0}
+  .resinfo:empty{display:none}
+  .tag.gan{background:#fdf3d0;color:#8a6500}
+  .tag.per{background:#fde2df;color:#b42318}
+  .tag.vis{background:#e3ecfb;color:#1f4fa0}
+  /* ---------- Mapa de clientes ---------- */
+  .mapbtn{margin-left:auto;margin-right:8px;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+  #mapaOver{position:fixed;inset:0;z-index:90;background:#e8ece9;display:none;flex-direction:column}
+  #mapaOver.on{display:flex}
+  .maptop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:var(--card);border-bottom:1px solid var(--line);z-index:2}
+  .maptit{flex:1;margin:0;font-size:16px;font-weight:700}
+  .mapchips{display:flex;gap:6px;overflow-x:auto;order:3;flex:1 1 100%;scrollbar-width:none}
+  .mapchips::-webkit-scrollbar{display:none}
+  .mapchips button{flex:none;height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--line);background:#fbfbfa;font-weight:600;font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .mapchips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .mapyo{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;line-height:1;color:#1f5fbf}
+  #mapaClientes{flex:1;min-height:0}
+  .mapley{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 10px calc(env(safe-area-inset-bottom) + 6px);background:var(--card);border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .mapley span{display:inline-flex;align-items:center;gap:5px}
+  .mapestado{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:500;background:rgba(20,28,24,.88);color:#fff;font-size:13px;padding:7px 12px;border-radius:16px;pointer-events:none;max-width:90vw;text-align:center}
+  .mapestado:empty{display:none}
+  .pin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);box-sizing:border-box}
+  .pin-pen{background:#8a948e}.pin-vis{background:#1f5fbf}.pin-env{background:#15803d}.pin-per{background:#c0261b}
+  .pin.aprox{border-style:dashed}
+  .pinstar{font-size:24px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+  .pinyo{width:18px;height:18px;border-radius:50%;background:#2a7bf6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(42,123,246,.25)}
+  .mpop b{font-size:15px}.mpop .s{color:#5b6b62;font-size:13px;margin:3px 0 8px}
+  .mpop .acc{display:flex;gap:6px}.mpop .acc a,.mpop .acc button{flex:1;height:36px;border-radius:9px;border:0;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+  .mpop .acc button{background:var(--accent);color:#fff}.mpop .acc a{background:#1f5fbf;color:#fff !important}
   /* ---------- Contenido ---------- */
   main{max-width:1100px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 40px);padding-top:calc(var(--hh,60px) + 16px)}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
@@ -543,7 +578,7 @@
       <button class="ghost" data-k="clear">Borrar</button><button>0</button><button class="ghost" data-k="back">⌫</button>
     </div>
     </div>
-    <div class="lfoot">v5.16</div>
+    <div class="lfoot">v5.17</div>
   </div>
 </div>
 <header>
@@ -569,6 +604,11 @@
     <button type="button" class="dicimo" id="empDicimo">DICIMO</button>
     <button type="button" class="rverd" id="empRverd">R. VERD</button>
     <button type="button" class="enviada" id="btnEnviada" aria-label="Oferta enviada al cliente" title="Oferta enviada al cliente"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg><span>ENVIADA</span></button>
+  </div>
+  <div class="resultado">
+    <span class="lbl">Resultado</span>
+    <div class="seg" id="segRes"><button type="button" data-r="" class="on">—</button><button type="button" data-r="ganado">⭐ Ganado</button><button type="button" data-r="perdido">✕ Perdido</button></div>
+    <span class="resinfo" id="resInfo"></span>
   </div>
   <section class="card">
     <h2>Datos del cliente</h2>
@@ -790,7 +830,7 @@
     <div class="body">
       <input class="search" id="q" placeholder="Nombre, código postal, población u observaciones" autocomplete="off" autocorrect="off">
       <div class="chips" id="fEstado" style="margin-top:10px">
-        <button type="button" data-e="" class="on">Todos</button><button type="button" data-e="no">✕ No interesados</button><button type="button" data-e="si">✓ Interesados</button><button type="button" data-e="pend">Sin decidir</button><button type="button" data-e="bloq">🔒 Gestores bloqueados</button><button type="button" data-e="enviadas">✓ Enviadas</button><button type="button" data-e="sinenviar">📤 Sin enviar</button>
+        <button type="button" data-e="" class="on">Todos</button><button type="button" data-e="no">✕ No interesados</button><button type="button" data-e="si">✓ Interesados</button><button type="button" data-e="pend">Sin decidir</button><button type="button" data-e="bloq">🔒 Gestores bloqueados</button><button type="button" data-e="enviadas">✓ Enviadas</button><button type="button" data-e="sinenviar">📤 Sin enviar</button><button type="button" data-e="ganado">⭐ Ganadas</button><button type="button" data-e="perdido">✕ Perdidas</button><button type="button" data-e="visitadas">📍 Visitadas</button><button type="button" data-e="novisitadas">Sin visitar</button>
       </div>
       <div class="r2" style="grid-template-columns:1fr;margin-top:8px"><label>Gestor actual<select id="fGestor"></select></label></div>
       <div class="chips" id="fTipo" style="margin-top:8px">
@@ -806,7 +846,7 @@
 <!-- Todas las ofertas -->
 <div class="modal" id="mTodas">
   <div class="sheet">
-    <div class="top"><h3>Todas las ofertas <span class="unit" id="todasN"></span></h3><button class="ibtn" data-close><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="top"><h3>Todas las ofertas <span class="unit" id="todasN"></span></h3><button type="button" class="mapbtn" id="todasMapa">🗺️ Mapa</button><button class="ibtn" data-close><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="body">
       <div class="chips" id="ordenChips">
         <button type="button" data-o="az" class="on">A → Z</button><button type="button" data-o="nuevas">Más recientes primero</button><button type="button" data-o="viejas">Más antiguas primero</button>
@@ -825,6 +865,33 @@
   </div>
 </div>
 
+<!-- Mapa de clientes -->
+<div id="mapaOver" aria-hidden="true">
+  <div class="maptop">
+    <button type="button" class="ibtn" id="mapCerrar" aria-label="Cerrar el mapa"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h3 class="maptit">Mapa de clientes</h3>
+    <div class="mapchips" id="mapFiltro"><button type="button" data-f="" class="on">Todos</button><button type="button" data-f="pen">Sin visitar</button><button type="button" data-f="vis">Visitados</button><button type="button" data-f="gan">⭐ Clientes</button></div>
+    <button type="button" class="mapyo" id="mapYo" aria-label="Centrar en mi posición">◎</button>
+  </div>
+  <div id="mapaClientes"></div>
+  <div class="mapley"><span><i class="pin pin-pen"></i>Sin visitar</span><span><i class="pin pin-vis"></i>Visitado</span><span><i class="pin pin-env"></i>Enviada</span><span><i class="pin pin-per"></i>Perdido / No int.</span><span>⭐ Cliente</span></div>
+  <div class="mapestado" id="mapEstado"></div>
+</div>
+
+<!-- Motivo de pérdida -->
+<div class="modal" id="mMotivo">
+  <div class="sheet" style="max-width:420px">
+    <div class="top"><h3>¿Por qué se ha perdido?</h3><button class="ibtn" data-close><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="body menu" id="motivos">
+      <button type="button" data-m="Precio">💶&nbsp; Precio</button>
+      <button type="button" data-m="Sigue con su gestor">🔁&nbsp; Sigue con su gestor</button>
+      <button type="button" data-m="Servicio">🚛&nbsp; Servicio</button>
+      <button type="button" data-m="Otro">…&nbsp; Otro</button>
+      <button type="button" data-m="" style="color:var(--muted)">Sin indicar</button>
+    </div>
+  </div>
+</div>
+
 <!-- Menú -->
 <div class="modal" id="mMenu">
   <div class="sheet" style="max-width:420px">
@@ -832,6 +899,7 @@
     <div class="body menu">
       <button id="btnResumen">📈&nbsp; Resumen</button>
       <button id="btnTodas">☰&nbsp; Ver todas las ofertas</button>
+      <button id="btnMapa">🗺️&nbsp; Mapa de clientes</button>
       <button id="btnCompa">👥&nbsp; Enviar a un compañero</button>
       <button id="btnRecibir">📥&nbsp; Recibir de un compañero</button>
       <input type="file" id="fileRecibir" accept=".json,.txt,application/json,text/plain" style="display:none">
@@ -1018,11 +1086,11 @@ function calcular(o){
 /* =========================================================
    RENDER
    ========================================================= */
-function migrar(o){ if(!Array.isArray(o.entradas)) o.entradas=[]; if(o.obs && o.obs.trim()){ o.entradas.push({id:Date.now().toString(36), fecha:o.modificada||o.creada||new Date().toISOString(), texto:o.obs.trim()}); o.obs=""; } if(o.estado===undefined) o.estado=null; if(o.codemp===undefined) o.codemp=""; if(o.cnae===undefined) o.cnae=""; if(o.gestor===undefined) o.gestor=""; if(o.cprod===undefined) o.cprod=""; if(o.scrap===undefined) o.scrap=false; if(o.scrapEmpresa===undefined) o.scrapEmpresa=""; if(o.hojaPrecio===undefined) o.hojaPrecio = o.hoja? 5.95 : 0; ["calleF","numeroF","cpF","poblacionF","provinciaF"].forEach(k=>{ if(o[k]===undefined) o[k]=""; }); if(o.mismaDir===undefined) o.mismaDir=false; if(!o.fecha) o.fecha=(o.creada||new Date().toISOString()).slice(0,10); if(o.suplemento===undefined) o.suplemento=0; if(o.empresaTipo===undefined) o.empresaTipo=null; if(o.enviada===undefined) o.enviada=false; return o; }
+function migrar(o){ if(!Array.isArray(o.entradas)) o.entradas=[]; if(o.obs && o.obs.trim()){ o.entradas.push({id:Date.now().toString(36), fecha:o.modificada||o.creada||new Date().toISOString(), texto:o.obs.trim()}); o.obs=""; } if(o.estado===undefined) o.estado=null; if(o.codemp===undefined) o.codemp=""; if(o.cnae===undefined) o.cnae=""; if(o.gestor===undefined) o.gestor=""; if(o.cprod===undefined) o.cprod=""; if(o.scrap===undefined) o.scrap=false; if(o.scrapEmpresa===undefined) o.scrapEmpresa=""; if(o.hojaPrecio===undefined) o.hojaPrecio = o.hoja? 5.95 : 0; ["calleF","numeroF","cpF","poblacionF","provinciaF"].forEach(k=>{ if(o[k]===undefined) o[k]=""; }); if(o.mismaDir===undefined) o.mismaDir=false; if(!o.fecha) o.fecha=(o.creada||new Date().toISOString()).slice(0,10); if(o.suplemento===undefined) o.suplemento=0; if(o.empresaTipo===undefined) o.empresaTipo=null; if(o.enviada===undefined) o.enviada=false; if(o.resultado===undefined) o.resultado=null; if(o.motivo===undefined) o.motivo=""; if(!Array.isArray(o.visitas)) o.visitas=[]; return o; }
 function render(){
   const o = migrar(ofertas[idx]);
   $("#counter").textContent = `${idx+1} / ${ofertas.length}`;
-  $("#title").textContent = (o.empresa.trim() || "Nueva oferta");
+  $("#title").textContent = tituloOferta(o);
   $("#btnPrev").disabled = idx===0; $("#btnPrev").style.opacity = idx===0?.35:1;
   $("#btnNext").disabled = idx===ofertas.length-1; $("#btnNext").style.opacity = idx===ofertas.length-1?.35:1;
   $("#btnLast").disabled = idx===ofertas.length-1; $("#btnLast").style.opacity = idx===ofertas.length-1?.35:1;
@@ -1035,7 +1103,7 @@ function render(){
   renderTotales();
   renderEntradas();
   renderEstado();
-  renderEmpresaTipo();
+  renderEmpresaTipo(); renderResultado();
   comprobarDuplicado();
   renderFotos();
   const fCorta = s => s? new Date(s+"T00:00").toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric"}) : "";
@@ -1139,11 +1207,11 @@ $("#ubicar").addEventListener("click", async ()=>{ const b=$("#ubicar"); if(b.cl
     const v=camposDesde(d); if(!v.calle && !v.poblacion){ toast("No se ha encontrado una dirección aquí"); return; }
     const of=ofertas.find(x=>x.id===ofertaId); if(!of) return;               // por si cambió de oferta mientras buscaba
     CAMPOS_PROD.forEach(k=>{ of[k]=v[k]; });
-    of.geo={lat:+c.latitude.toFixed(6), lon:+c.longitude.toFixed(6)};
-    if(of===ofertas[idx]){ CAMPOS_PROD.forEach(k=>{ const el=document.getElementById(k); el.value=of[k]; ajustar(el); }); sincronizarFiscal(); actualizarMapa(); }
+    of.geo={lat:+c.latitude.toFixed(6), lon:+c.longitude.toFixed(6)}; marcarVisita(of);
+    if(of===ofertas[idx]){ CAMPOS_PROD.forEach(k=>{ const el=document.getElementById(k); el.value=of[k]; ajustar(el); }); sincronizarFiscal(); actualizarMapa(); renderResultado(); }
     of.modificada=new Date().toISOString(); save();
     const falta=!v.numero? " Falta el número: complétalo." : "";
-    toast((c.accuracy>80? "Dirección aproximada (±"+Math.round(c.accuracy)+" m). Revísala." : "Dirección añadida.")+falta);
+    toast((c.accuracy>80? "Dirección aproximada (±"+Math.round(c.accuracy)+" m). Revísala." : "📍 Dirección añadida y visita anotada.")+falta);
   } finally{ b.classList.remove("busy"); b.textContent="ADD"; } });
 const esAndroid=/android/i.test(navigator.userAgent);
 $("#mailto").addEventListener("click",e=>{ e.preventDefault(); if($("#mailto").classList.contains("off")) return; abrirMenuMail(); });
@@ -1169,7 +1237,7 @@ document.querySelectorAll("textarea.auto").forEach(el=>{ el.addEventListener("ke
 document.querySelectorAll("[data-k]").forEach(el=>{
   el.addEventListener("input",()=>{ ofertas[idx][el.dataset.k]=el.value.replace(/\n/g," "); if(el.dataset.k==="nif"||el.dataset.k==="empresa") comprobarDuplicado(); if(el.dataset.k==="nif") actualizarCnae();
     if(el.dataset.k==="telefono") actualizarLlamar(); if(el.dataset.k==="email"||el.dataset.k==="empresa") actualizarMail(); if(CAMPOS_PROD.includes(el.dataset.k)){ delete ofertas[idx].geo; sincronizarFiscal(); }
-    if(CAMPOS_PROD.includes(el.dataset.k)||CAMPOS_FISC.includes(el.dataset.k)) actualizarMapa(); touch(); if(el.dataset.k==="empresa") $("#title").textContent=el.value.trim()||"Nueva oferta"; save(); });
+    if(CAMPOS_PROD.includes(el.dataset.k)||CAMPOS_FISC.includes(el.dataset.k)) actualizarMapa(); touch(); if(el.dataset.k==="empresa") $("#title").textContent=tituloOferta(ofertas[idx]); save(); });
 });
 $("#alquiler").addEventListener("input",e=>{ ofertas[idx].alquiler=e.target.value; touch(); renderTotales(); save(); });
 $("#alquiler").addEventListener("blur",e=>{ const v=num(e.target.value); e.target.value = v.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2}); ofertas[idx].alquiler=e.target.value; save(); });
@@ -1268,14 +1336,14 @@ $("#fLimpiar").addEventListener("click",()=>{ $("#fDesde").value=""; $("#fHasta"
 function renderResults(qraw){
   const q=norm(qraw.trim()); const ul=$("#results"); const d1=$("#fDesde").value, d2=$("#fHasta").value;
   const okGestor=o=>{ if(!fGestor) return true; const g=norm((o.gestor||"").trim()); return fGestor==="__sin__"? !g : g===fGestor; };
-  const okEstado=o=>{ if(fEst==="") return true; if(fEst==="pend") return !o.estado; if(fEst==="enviadas") return !!o.enviada; if(fEst==="sinenviar") return !o.enviada && o.estado!=="no" && o.estado!=="bloq"; return o.estado===fEst; };
+  const okEstado=o=>{ if(fEst==="") return true; if(fEst==="pend") return !o.estado; if(fEst==="enviadas") return !!o.enviada; if(fEst==="sinenviar") return !o.enviada && o.estado!=="no" && o.estado!=="bloq"; if(fEst==="ganado"||fEst==="perdido") return o.resultado===fEst; if(fEst==="visitadas") return (o.visitas||[]).length>0; if(fEst==="novisitadas") return !(o.visitas||[]).length; return o.estado===fEst; };
   let list = ofertas.map((o,i)=>({o,i})).filter(({o})=> enRango(o,d1,d2) && (fTipo==="" || o.empresaTipo===fTipo) && (!fScrap || !!o.scrap) && okGestor(o) && okEstado(o) ).filter(({o})=> !q || norm(o.empresa).includes(q) || norm(o.cp).includes(q) || norm(o.poblacion).includes(q) || norm(o.nif).includes(q) || norm(o.codemp).includes(q) || norm(o.cnae).includes(q) || norm(o.gestor).includes(q) || norm(o.cprod).includes(q) || norm(o.scrapEmpresa).includes(q) || norm(o.cpF).includes(q) || norm(o.poblacionF).includes(q) || norm(o.contacto).includes(q) || (o.entradas||[]).some(e=>norm(e.texto).includes(q)));
   list.sort((a,b)=> new Date(b.o.modificada)-new Date(a.o.modificada));
   if(!list.length){ ul.innerHTML=`<li class="empty" style="display:block;border:none">Sin resultados${q?` para «${esc(qraw)}»`:""}${fTipo?" en "+(fTipo==="RVERD"?"R. VERD":"DICIMO"):""}${fGestor?" con ese gestor":""}${fScrap?" con scrap":""}${(d1||d2)?" en esas fechas":""}${fEst?" con ese estado":""}</li>`; return; }
   // en búsqueda por fechas, mostrar la fecha que coincide
   const fechaMostrar=o=>{ if(fEst==="enviadas" && o.enviadaEl) return new Date(o.enviadaEl+"T00:00").toLocaleDateString("es-ES")+" · enviada"; if(!d1&&!d2) return new Date(o.modificada).toLocaleDateString("es-ES"); const fs=[{f:o.fecha,t:"oferta"},{f:dia(o.creada),t:"creada"},...(o.entradas||[]).map(e=>({f:dia(e.fecha),t:"observación"})),{f:dia(o.modificada),t:"modificada"}].filter(x=>x.f&&(!d1||x.f>=d1)&&(!d2||x.f<=d2)); return fs.length? `${new Date(fs[0].f+"T00:00").toLocaleDateString("es-ES")} · ${fs[0].t}`:""; };
   ul.innerHTML = list.map(({o,i})=>{ const t=calcular(o); return `<li data-i="${i}">
-      <div><div class="n">${hl(o.empresa||"(sin nombre)",q)} ${o.enviada?'<span class="tag si" title="Enviada">✓ Enviada</span>':""} ${o.estado==="no"?'<span class="tag no">✕ No interesado</span>':o.estado==="si"?'<span class="tag si">✓ Interesado</span>':o.estado==="bloq"?'<span class="tag bloq">🔒 Gestor bloqueado</span>':""}${o.scrap?'<span class="tag" style="background:#e9eef7;color:#2d4f8a">♻️ Scrap'+(o.scrapEmpresa?': '+esc(o.scrapEmpresa):'')+'</span>':""}</div><div class="m">${o.empresaTipo?`<b style="color:${o.empresaTipo==="RVERD"?"#15803d":"#1d4ed8"}">${o.empresaTipo==="RVERD"?"R. VERD":"DICIMO"}</b> · `:""}${hl(o.cp,q)} ${hl(o.poblacion,q)} ${o.contacto?"· "+esc(o.contacto):""}</div></div>
+      <div><div class="n">${hl(o.empresa||"(sin nombre)",q)} ${o.enviada?'<span class="tag si" title="Enviada">✓ Enviada</span>':""}${tagsRes(o)} ${o.estado==="no"?'<span class="tag no">✕ No interesado</span>':o.estado==="si"?'<span class="tag si">✓ Interesado</span>':o.estado==="bloq"?'<span class="tag bloq">🔒 Gestor bloqueado</span>':""}${o.scrap?'<span class="tag" style="background:#e9eef7;color:#2d4f8a">♻️ Scrap'+(o.scrapEmpresa?': '+esc(o.scrapEmpresa):'')+'</span>':""}</div><div class="m">${o.empresaTipo?`<b style="color:${o.empresaTipo==="RVERD"?"#15803d":"#1d4ed8"}">${o.empresaTipo==="RVERD"?"R. VERD":"DICIMO"}</b> · `:""}${hl(o.cp,q)} ${hl(o.poblacion,q)} ${o.contacto?"· "+esc(o.contacto):""}</div></div>
       <div style="text-align:right"><div class="n">${eur(t.total)}</div><div class="m">${fechaMostrar(o)}</div></div></li>`; }).join("");
 }
 $("#results").addEventListener("click",e=>{ const li=e.target.closest("li[data-i]"); if(!li) return; close("#mSearch"); go(+li.dataset.i, +li.dataset.i>idx?1:-1); });
@@ -1296,7 +1364,7 @@ function renderTodas(){
   $("#todasN").textContent=`(${list.length}${letraTodas?" de "+ofertas.length:""})`;
   if(!list.length){ $("#todasList").innerHTML=`<li class="empty" style="display:block;border:none">No hay ofertas${letraTodas?" que empiecen por «"+letraTodas+"»":""}</li>`; return; }
   $("#todasList").innerHTML=list.map(({o,i})=>{ const t=calcular(o); return `<li data-i="${i}">
-      <div><div class="n">${esc(o.empresa||"(sin nombre)")} ${o.enviada?'<span class="tag si">✓ Enviada</span>':""} ${o.estado==="no"?'<span class="tag no">✕ No interesado</span>':o.estado==="si"?'<span class="tag si">✓ Interesado</span>':o.estado==="bloq"?'<span class="tag bloq">🔒 Gestor bloqueado</span>':""}${o.scrap?'<span class="tag" style="background:#e9eef7;color:#2d4f8a">♻️ Scrap'+(o.scrapEmpresa?': '+esc(o.scrapEmpresa):'')+'</span>':""}</div>
+      <div><div class="n">${esc(o.empresa||"(sin nombre)")} ${o.enviada?'<span class="tag si">✓ Enviada</span>':""}${tagsRes(o)} ${o.estado==="no"?'<span class="tag no">✕ No interesado</span>':o.estado==="si"?'<span class="tag si">✓ Interesado</span>':o.estado==="bloq"?'<span class="tag bloq">🔒 Gestor bloqueado</span>':""}${o.scrap?'<span class="tag" style="background:#e9eef7;color:#2d4f8a">♻️ Scrap'+(o.scrapEmpresa?': '+esc(o.scrapEmpresa):'')+'</span>':""}</div>
       <div class="m">${esc([o.cp,o.poblacion].filter(Boolean).join(" "))}${o.contacto?" · "+esc(o.contacto):""}${o.empresaTipo?" · "+(o.empresaTipo==="RVERD"?"R. VERD":"DICIMO"):""}${o.gestor?" · Gestor: "+esc(o.gestor):""}</div></div>
       <div style="text-align:right"><div class="n">${eur(t.total)}</div><div class="m">${o.fecha? new Date(o.fecha+"T00:00").toLocaleDateString("es-ES"):""}</div></div></li>`; }).join("");
 }
@@ -1555,7 +1623,7 @@ function descripcionOferta(o){
 }
 async function exportarExcel(modo){
   const CAB_O=["Fecha","Empresa comercializadora","Nombre de la empresa","NIF","Cód. empresa","CNAE","C. productor","Gestor actual","Calle (centro productor)","Número (centro productor)","C.P. (centro productor)","Población (centro productor)","Provincia (centro productor)","Calle (fiscal)","Número (fiscal)","C.P. (fiscal)","Población (fiscal)","Provincia (fiscal)","Teléfono","Email","Persona de contacto",
-    "Estado","Enviada","Nº de líneas","Total contenedores","Descripción de la oferta","Total servicios (€)","Total cajas/cubas (€)","Alquiler unitario (€)","Total alquiler (€)","Hoja de seguimiento (€)","Gestión NP (€)","TOTAL (€)","Nº de fotos","Observaciones","Creada","Última modificación","Fecha de envío","Scrap","Empresa de scrap"];
+    "Estado","Enviada","Nº de líneas","Total contenedores","Descripción de la oferta","Total servicios (€)","Total cajas/cubas (€)","Alquiler unitario (€)","Total alquiler (€)","Hoja de seguimiento (€)","Gestión NP (€)","TOTAL (€)","Nº de fotos","Observaciones","Creada","Última modificación","Fecha de envío","Scrap","Empresa de scrap","Resultado","Motivo de pérdida","Última visita","Nº de visitas"];
   const CAB_L=["Fecha","Nombre de la empresa","NIF","Cód. empresa","C. productor","Gestor actual","C.P. (centro productor)","Población (centro productor)","Unidades","Contenedor","Residuo","Servicio","Vaciadas/semana","Precio vaciada (€)","Cambio (€)","Retirada definitiva (€)","Eliminación residuo (€)","Subtotal mes (€)"];
   const filasO=[CAB_O], filasL=[CAB_L];
   const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
@@ -1567,7 +1635,7 @@ async function exportarExcel(modo){
       o.calleF||"", o.numeroF||"", o.cpF||"", o.poblacionF||"", o.provinciaF||"", o.telefono||"", o.email||"", o.contacto||"",
       o.estado==="no"?"NO INTERESADO":(o.estado==="si"?"INTERESADO":(o.estado==="bloq"?"GESTOR BLOQUEADO":"")), o.enviada?"SÍ":"NO", (o.lineas||[]).length, t.uds, descripcionOferta(o),
       r2(t.serv), r2(t.cajas), num(o.alquiler), r2(t.alq), r2(t.hoja), r2(t.sup), r2(t.total), (fotosPorOferta[o.id]||0), obs,
-      o.creada? new Date(o.creada).toLocaleString("es-ES"):"", o.modificada? new Date(o.modificada).toLocaleString("es-ES"):"", (o.enviada&&o.enviadaEl)?{d:o.enviadaEl}:"", o.scrap?"SÍ":"NO", o.scrap?(o.scrapEmpresa||""):""]);
+      o.creada? new Date(o.creada).toLocaleString("es-ES"):"", o.modificada? new Date(o.modificada).toLocaleString("es-ES"):"", (o.enviada&&o.enviadaEl)?{d:o.enviadaEl}:"", o.scrap?"SÍ":"NO", o.scrap?(o.scrapEmpresa||""):"", o.resultado==="ganado"?"GANADO":(o.resultado==="perdido"?"PERDIDO":""), o.resultado==="perdido"?(o.motivo||""):"", ultimaVisita(o)?{d:ultimaVisita(o)}:"", (o.visitas||[]).length]);
     (o.lineas||[]).forEach(l=>{
       const poli=esPolietileno(l.cont);
       filasL.push([o.fecha?{d:o.fecha}:"", o.empresa||"", o.nif||"", o.codemp||"", o.cprod||"", o.gestor||"", o.cp||"", o.poblacion||"",
@@ -1600,7 +1668,7 @@ $("#xlEnviar").addEventListener("click",()=>lanzarExcel("enviar"));
    MENÚ: duplicar, exportar, importar, eliminar
    ========================================================= */
 $("#btnMenu").addEventListener("click",()=>open("#mMenu"));
-$("#btnDup").addEventListener("click",()=>{ const c=JSON.parse(JSON.stringify(ofertas[idx])); c.id=nuevaOferta().id; c.creada=c.modificada=new Date().toISOString(); c.empresa=c.empresa? c.empresa+" (copia)":""; ofertas.splice(idx+1,0,c); close("#mMenu"); go(idx+1,1); toast("Oferta duplicada"); });
+$("#btnDup").addEventListener("click",()=>{ const c=JSON.parse(JSON.stringify(ofertas[idx])); c.id=nuevaOferta().id; c.creada=c.modificada=new Date().toISOString(); c.empresa=c.empresa? c.empresa+" (copia)":""; c.resultado=null; c.motivo=""; c.resultadoEl=""; c.visitas=[]; delete c.geo; delete c.geoAuto; ofertas.splice(idx+1,0,c); close("#mMenu"); go(idx+1,1); toast("Oferta duplicada"); });
 $("#btnExport").addEventListener("click",async()=>{
   let fotos=[]; try{ fotos=await FDB.porUsuario(); }catch(e){}
   fusionarRapport(); const data=JSON.stringify({version:4, exportado:new Date().toISOString(), usuario, ofertas, fotos, avisos, rapport});
@@ -1658,6 +1726,88 @@ $("#dupAviso").addEventListener("click",e=>{ const b=e.target.closest("[data-i]"
    EMPRESA: DICIMO / R. VERD
    ========================================================= */
 function renderFondo(){ const o=ofertas[idx]; document.body.classList.toggle("est-no",o.estado==="no"); document.body.classList.toggle("est-bloq",o.estado==="bloq"); document.body.classList.toggle("est-enviada",!!o.enviada && o.estado!=="no" && o.estado!=="bloq"); }
+/* ---------- MAPA DE CLIENTES (Leaflet + OpenStreetMap, se carga solo al abrirlo) ---------- */
+let LMAP=null, capaPins=null, pinYo=null, mapFiltro="", geoBusy=0, mapTocado=false, mapAjustando=false;
+function cargarLeaflet(){ if(window.L) return Promise.resolve();
+  return new Promise((res,rej)=>{ const l=document.createElement("link"); l.rel="stylesheet"; l.href="lib/leaflet.css"; document.head.appendChild(l);
+    const s=document.createElement("script"); s.src="lib/leaflet.js"; s.onload=()=>res(); s.onerror=()=>rej(); document.head.appendChild(s); }); }
+const GEO_KEY=()=>KEY+"_geo";
+function geoCache(){ try{ return JSON.parse(localStorage.getItem(GEO_KEY()))||{}; }catch(e){ return {}; } }
+function geoGuardar(c){ try{ localStorage.setItem(GEO_KEY(),JSON.stringify(c)); }catch(e){} }
+function consultaDir(o){ const a=[[o.calle,o.numero].filter(x=>(x||"").trim()).join(" "), [o.cp,o.poblacion].filter(x=>(x||"").trim()).join(" "), (o.provincia||"").trim()].map(x=>x.trim()).filter(Boolean);
+  return ((o.cp||"").trim()||(o.poblacion||"").trim())? a.join(", ") : ""; }
+function posOferta(o, cache){ if(o.geo&&o.geo.lat!=null) return {lat:o.geo.lat, lon:o.geo.lon, gps:true};
+  const q=consultaDir(o); const c=cache[o.id]; if(q && c && c.q===q && c.lat!=null) return {lat:c.lat, lon:c.lon, aprox:!!c.aprox}; return null; }
+function estadoMapa(o){ if(o.resultado==="ganado") return "gan"; if(o.resultado==="perdido"||o.estado==="no") return "per"; if(o.enviada) return "env"; if((o.visitas||[]).length) return "vis"; return "pen"; }
+const TXT_EST={gan:"⭐ Cliente",per:"Perdido / no interesado",env:"Oferta enviada",vis:"Visitado",pen:"Sin visitar"};
+function pasaFiltro(o){ if(!mapFiltro) return true; if(mapFiltro==="gan") return o.resultado==="ganado"; if(mapFiltro==="pen") return !(o.visitas||[]).length && o.resultado!=="ganado"; if(mapFiltro==="vis") return (o.visitas||[]).length>0; return true; }
+function pintarPins(encuadrar){ if(!LMAP) return; capaPins.clearLayers(); const cache=geoCache(); const pts=[]; let sinDir=0, pend=0, noEnc=0;
+  ofertas.forEach((o,i)=>{ if(!(o.empresa||"").trim() && !consultaDir(o) && !o.geo) return; if(!pasaFiltro(o)) return;
+    const p=posOferta(o,cache); if(!p){ const q=consultaDir(o); if(!q) sinDir++; else if(cache[o.id]&&cache[o.id].q===q) noEnc++; else pend++; return; }
+    const e=estadoMapa(o);
+    const icon= e==="gan"? L.divIcon({className:"",html:'<span class="pinstar">⭐</span>',iconSize:[26,26],iconAnchor:[13,13]})
+                         : L.divIcon({className:"",html:'<i class="pin pin-'+e+(p.aprox?' aprox':'')+'"></i>',iconSize:[16,16],iconAnchor:[8,8]});
+    const uv=ultimaVisita(o);
+    const html='<div class="mpop"><b>'+esc(tituloOferta(o))+'</b><div class="s">'+TXT_EST[e]+(o.resultado==="perdido"&&o.motivo?" · "+esc(o.motivo):"")+'<br>'+esc([o.calle,o.numero].filter(Boolean).join(" "))+(o.poblacion?" · "+esc(o.poblacion):"")+(uv?"<br>📍 Última visita: "+fechaCorta(uv):"")+(p.aprox?"<br><i>Posición aproximada (por código postal)</i>":"")+'</div>'+
+      '<div class="acc"><button type="button" data-abrir="'+i+'">Abrir oferta</button><a href="https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lon+'" target="_blank" rel="noopener">Cómo llegar</a></div></div>';
+    L.marker([p.lat,p.lon],{icon, zIndexOffset: e==="gan"?1000:0}).bindPopup(html,{maxWidth:260,autoPanPadding:[16,70]}).addTo(capaPins); pts.push([p.lat,p.lon]); });
+  if(encuadrar){ mapAjustando=true; if(pts.length>1) LMAP.fitBounds(pts,{padding:[40,40],maxZoom:15,animate:false}); else if(pts.length===1) LMAP.setView(pts[0],15,{animate:false}); mapAjustando=false; }
+  const msg=[]; if(pend && geoBusy) msg.push("Situando direcciones… faltan "+pend); else if(pend) msg.push(pend+" sin situar"); if(noEnc) msg.push(noEnc+" dirección no encontrada (usa ADD en la visita)"); if(sinDir) msg.push(sinDir+" sin dirección");
+  if(!pts.length && !pend) msg.push("No hay clientes con dirección"+(mapFiltro?" en este filtro":""));
+  $("#mapEstado").textContent=msg.join(" · "); return pend; }
+async function geocodificarPendientes(){ if(geoBusy) return; geoBusy=1; const cache=geoCache();
+  try{ for(const o of ofertas){ if(!$("#mapaOver").classList.contains("on")) break; if(o.geo&&o.geo.lat!=null) continue;
+      const q=consultaDir(o); if(!q || (cache[o.id]&&cache[o.id].q===q)) continue;
+      let r=await buscarDir(q+", España"), aprox=false;
+      if(!r){ const q2=[[o.cp,o.poblacion].filter(Boolean).join(" "),o.provincia].filter(x=>(x||"").trim()).join(", "); if(q2){ await esperar(1100); r=await buscarDir(q2+", España"); aprox=true; } }
+      cache[o.id]= r? {q, lat:r.lat, lon:r.lon, aprox} : {q, lat:null, lon:null};
+      geoGuardar(cache); pintarPins(false); if(ofertas.some(x=>!(x.geo&&x.geo.lat!=null) && consultaDir(x) && !(cache[x.id]&&cache[x.id].q===consultaDir(x)))) await esperar(1100); }      // OpenStreetMap pide como máximo 1 consulta por segundo
+  } finally{ geoBusy=0; pintarPins(!mapTocado && !document.querySelector("#mapaClientes .leaflet-popup")); } }
+const esperar=ms=>new Promise(r=>setTimeout(r,ms));
+async function buscarDir(q){ try{ const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=es&accept-language=es&q="+encodeURIComponent(q),{cache:"no-store"});
+  if(!r.ok) return null; const d=await r.json(); return d&&d[0]? {lat:+(+d[0].lat).toFixed(6), lon:+(+d[0].lon).toFixed(6)} : null; }catch(e){ return null; } }
+async function abrirMapa(){ if(navigator.onLine===false){ toast("El mapa necesita conexión a internet"); return; }
+  close("#mMenu"); close("#mTodas"); const ov=$("#mapaOver"); ov.classList.add("on"); ov.setAttribute("aria-hidden","false");
+  try{ await cargarLeaflet(); }catch(e){ ov.classList.remove("on"); toast("No se ha podido cargar el mapa"); return; }
+  if(!LMAP){ LMAP=L.map("mapaClientes",{zoomControl:true,attributionControl:true}).setView([41.98,2.82],10);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(LMAP);
+    capaPins=L.layerGroup().addTo(LMAP);
+    LMAP.on("dragstart zoomstart",()=>{ if(!mapAjustando) mapTocado=true; });
+    LMAP.attributionControl.setPrefix(false);
+    LMAP.on("popupopen",ev=>{ const b=ev.popup.getElement().querySelector("[data-abrir]"); if(b) b.onclick=()=>{ const i=+b.dataset.abrir; cerrarMapa(); go(i, i>idx?1:-1); }; }); }
+  mapTocado=false; setTimeout(()=>{ LMAP.invalidateSize(); const pend=pintarPins(true); if(pend) geocodificarPendientes(); },60); }
+function cerrarMapa(){ const ov=$("#mapaOver"); ov.classList.remove("on"); ov.setAttribute("aria-hidden","true"); if(LMAP) LMAP.closePopup(); }
+$("#btnMapa").addEventListener("click",abrirMapa);
+$("#todasMapa").addEventListener("click",abrirMapa);
+$("#mapCerrar").addEventListener("click",cerrarMapa);
+$("#mapFiltro").addEventListener("click",e=>{ const b=e.target.closest("[data-f]"); if(!b) return; mapFiltro=b.dataset.f; document.querySelectorAll("#mapFiltro button").forEach(x=>x.classList.toggle("on",x===b)); pintarPins(true); });
+$("#mapYo").addEventListener("click",()=>{ if(!navigator.geolocation||!LMAP){ toast("No se puede obtener tu ubicación"); return; }
+  $("#mapYo").disabled=true;
+  navigator.geolocation.getCurrentPosition(p=>{ $("#mapYo").disabled=false; const ll=[p.coords.latitude,p.coords.longitude];
+      if(pinYo) pinYo.setLatLng(ll); else pinYo=L.marker(ll,{icon:L.divIcon({className:"",html:'<div class="pinyo"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:2000}).addTo(LMAP);
+      LMAP.setView(ll,14); },
+    e=>{ $("#mapYo").disabled=false; toast(e&&e.code===1? "Permite la ubicación para centrar el mapa" : "No se ha podido obtener tu ubicación"); },
+    {enableHighAccuracy:true,timeout:15000,maximumAge:60000}); });
+
+/* ---------- RESULTADO (ganado / perdido) y VISITAS ---------- */
+const fechaCorta = d => d? new Date(d+"T00:00").toLocaleDateString("es-ES") : "";
+function ultimaVisita(o){ const v=(o.visitas||[]).slice().sort(); return v.length? v[v.length-1] : ""; }
+function tituloOferta(o){ return (o.resultado==="ganado"?"⭐ ":"")+((o.empresa||"").trim()||"Nueva oferta"); }
+function tagsRes(o){ return (o.resultado==="ganado"?' <span class="tag gan">⭐ Cliente</span>':"")+(o.resultado==="perdido"?' <span class="tag per">✕ Perdida'+(o.motivo?" · "+esc(o.motivo):"")+'</span>':"")+(ultimaVisita(o)?' <span class="tag vis">📍 '+fechaCorta(ultimaVisita(o))+'</span>':""); }
+function renderResultado(){ const o=ofertas[idx]; const r=o.resultado||"";
+  document.querySelectorAll("#segRes button").forEach(b=>b.classList.toggle("on",b.dataset.r===r));
+  const partes=[]; if(r==="perdido") partes.push("Motivo: "+(o.motivo||"sin indicar")+" · <a href=\"#\" id=\"cambiarMotivo\">cambiar</a>");
+  const uv=ultimaVisita(o); if(uv) partes.push("📍 Visitado el "+fechaCorta(uv)+((o.visitas||[]).length>1?" ("+o.visitas.length+" visitas)":""));
+  $("#resInfo").innerHTML=partes.join(" · ");
+  const cm=$("#cambiarMotivo"); if(cm) cm.onclick=e=>{ e.preventDefault(); open("#mMotivo"); };
+  $("#title").textContent=tituloOferta(o); }
+$("#segRes").addEventListener("click",e=>{ const b=e.target.closest("[data-r]"); if(!b) return; const o=ofertas[idx]; const r=b.dataset.r||null;
+  if((o.resultado||null)===r) return;
+  o.resultado=r; if(r!=="perdido") o.motivo=""; o.resultadoEl = r? hoyISO() : "";
+  touch(); renderResultado(); save();
+  if(r==="perdido") open("#mMotivo"); else if(r==="ganado") toast("⭐ ¡Cliente ganado!"); });
+$("#motivos").addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if(!b) return; const o=ofertas[idx]; o.motivo=b.dataset.m; touch(); renderResultado(); save(); close("#mMotivo"); });
+function marcarVisita(of){ const hoy=hoyISO(); if(!Array.isArray(of.visitas)) of.visitas=[]; if(!of.visitas.includes(hoy)) of.visitas.push(hoy); }
 function renderEmpresaTipo(){ const o=ofertas[idx]; renderFondo(); $("#empDicimo").classList.toggle("on",o.empresaTipo==="DICIMO"); $("#empRverd").classList.toggle("on",o.empresaTipo==="RVERD"); $("#btnEnviada").classList.toggle("on",!!o.enviada); }
 $("#btnEnviada").addEventListener("click",()=>{ const o=ofertas[idx]; o.enviada=!o.enviada; o.enviadaEl=o.enviada? hoyISO() : null; touch(); renderEmpresaTipo(); save();
   if(o.enviada) registrarEnvio(o); else quitarEnvioHoy(o);

@@ -74,7 +74,6 @@ async function nueva(b, opts = {}) {
       const href = await p.getAttribute('#mapa', 'href');
       ok(/query=41\.9706,2\.8045/.test(href), `${w}px: Maps abre el punto exacto del GPS`);
       if (w === 390) {
-        await p.screenshot({ path: '/tmp/add-390.png', clip: { x: 0, y: (await p.$eval('#calle', e => e.getBoundingClientRect().top + scrollY)) - 60, width: 390, height: 260 } });
         // guardado de verdad
         const g = await p.evaluate(() => { save(true); const d = JSON.parse(localStorage.getItem('libreta_ofertas_v1_JOSE')); const o = (d.ofertas || d)[0]; return [o.calle, o.cp, o.geo && o.geo.lat]; });
         ok(g[0] === 'Carretera de Santa Coloma' && g[1] === '17005' && g[2] === 41.9706, 'queda guardado en la libreta');
