@@ -129,7 +129,9 @@ async function nueva(b, opts = {}) {
       ['9,4 °C (se ve 9)', meteo(9.4, 2), / 9 °C/, 'frio'],
       ['9,6 °C (se ve 10)', meteo(9.6, 2), / 10 °C/, 'normal'],
       ['27,4 °C (se ve 27)', meteo(27.4, 2), / 27 °C/, 'normal'],
-      ['27,6 °C (se ve 28)', meteo(27.6, 0), / 28 °C/, 'calor'] ];
+      ['27,6 °C (se ve 28)', meteo(27.6, 0), /sombra.* 28 °C/, 'calor'],
+      ['31 °C', meteo(31, 2), /aprieta el sol/, 'calor'],
+      ['32 °C', meteo(32, 0), /Bebe agua/, 'calor'] ];
     for (const [n, d, re, imgEsperada] of casos) {
       const { ctx, p, errs } = await nueva(b, { viewport: { width: 390, height: 844 } });   // sin permiso de ubicación → Girona
       let pedida = ''; await p.route(/open-meteo/, r => { pedida = r.request().url(); r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
