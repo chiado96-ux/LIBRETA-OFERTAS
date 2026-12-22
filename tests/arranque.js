@@ -11,7 +11,7 @@ const { chromium } = require('playwright'); const path = require('path');
     ok(g.full && g.titulo, `${w}px: pantalla completa y el título cabe`);
     ok(g.img === 720 && g.iw > 0.5, `${w}px: el robot sale grande (${Math.round(g.iw * 100)}% del ancho)`);
     await p.waitForSelector('#arranque', { state: 'hidden', timeout: 4000 }); const dur = (Date.now() - t0) / 1000;
-    ok(dur < 3, `${w}px: se quita sola enseguida (${dur.toFixed(1)} s)`);
+    ok(dur < 3.5, `${w}px: se quita sola enseguida (${dur.toFixed(1)} s)`);
     await p.click('#users [data-u="JOSE"]'); for (const k of '5555') await p.click(`#pad button:text-is("${k}")`);
     ok(await p.locator('#bienvenida').isVisible() && !(await p.locator('#bienvenida .bv-marca').count()), `${w}px: la bienvenida del código queda como antes (sin título)`);
     await p.click('#bienvenida'); await p.waitForSelector('#bienvenida', { state: 'hidden' });

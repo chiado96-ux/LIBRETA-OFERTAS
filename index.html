@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MARRONATOR">
 <meta name="application-name" content="MARRONATOR">
-<meta name="theme-color" content="#1f5f3f">
+<meta name="theme-color" content="#011e45">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
@@ -463,16 +463,17 @@
   .toast.show{opacity:1;transform:translateX(-50%)}
   /* ---------- Arranque (al abrir la app desde el icono) ---------- */
   #arranque{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 30px);
-    background:radial-gradient(90% 60% at 50% 48%,#0b2f63 0%,#021f47 45%,#011636 100%);cursor:pointer;overflow:hidden}
+    background:#011e45;cursor:pointer;overflow:hidden}
   #arranque.on{display:flex}
   #arranque.fuera{animation:bvOut .45s ease both}
-  #arranque .ar-marca{margin:0 0 -2.5vh;padding:0 12px;font-size:clamp(32px,10.4vw,84px);font-weight:900;letter-spacing:clamp(1px,.55vw,7px);color:#ffd21a;line-height:1;text-align:center;position:relative;z-index:1;
+  #arranque .ar-marca{animation-delay:.25s !important;margin:0 0 -2.5vh;padding:0 12px;font-size:clamp(32px,10.4vw,84px);font-weight:900;letter-spacing:clamp(1px,.55vw,7px);color:#ffd21a;line-height:1;text-align:center;position:relative;z-index:1;
     -webkit-text-stroke:2px #141414;paint-order:stroke fill;text-shadow:0 4px 0 #8a6a00,0 0 28px rgba(64,224,255,.45),0 10px 30px rgba(0,0,0,.6);animation:bvSube .6s ease both}
   #arranque .ar-img{width:min(112vw,66vh,880px);max-width:none;height:auto;aspect-ratio:1;display:block;flex:none;
     -webkit-mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%);
     -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 16%,#000 84%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 16%,#000 84%,transparent 100%);mask-composite:intersect;
-    animation:bvPop .7s cubic-bezier(.2,.9,.3,1.2) both}
-  #arranque .ar-pie{margin-top:-2vh;color:#8fb3d9;font-size:15px;letter-spacing:2px;text-transform:uppercase;animation:bvSube .6s .2s ease both}
+    animation:arCrece .75s cubic-bezier(.2,.85,.25,1.08) both}
+  @keyframes arCrece{from{transform:scale(.36)}to{transform:none}}
+  #arranque .ar-pie{margin-top:-2vh;color:#8fb3d9;font-size:15px;letter-spacing:2px;text-transform:uppercase;animation:bvSube .6s .45s ease both}
   @media (prefers-reduced-motion:reduce){ #arranque .ar-marca,#arranque .ar-img,#arranque .ar-pie{animation:none !important} }
   /* ---------- Bienvenida ---------- */
   #bienvenida{position:fixed;inset:0;z-index:110;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:24px;
@@ -637,7 +638,7 @@
       <button class="ghost" data-k="clear">Borrar</button><button>0</button><button class="ghost" data-k="back">⌫</button>
     </div>
     </div>
-    <div class="lfoot">v5.22</div>
+    <div class="lfoot">v5.23</div>
   </div>
 </div>
 <header>
@@ -2117,8 +2118,8 @@ let bvTimer=null, bvTecla=null;
 document.addEventListener("keydown",e=>{ if(bvTecla && $("#bienvenida").classList.contains("on") && ["Enter"," ","Escape"].includes(e.key)){ e.preventDefault(); bvTecla(); } });
 (function arranque(){ const el=$("#arranque"); if(!el) return;
   const src=document.querySelector("#bienvenida .bv-img").getAttribute("src"); $("#arImg").src=src;
-  let hecho=false; const quitar=()=>{ if(hecho) return; hecho=true; el.classList.add("fuera"); setTimeout(()=>{ el.classList.remove("on","fuera"); },450); };
-  el.addEventListener("click",quitar); setTimeout(quitar,1600); })();
+  let hecho=false; const quitar=()=>{ if(hecho) return; hecho=true; const tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.content="#1f5f3f"; el.classList.add("fuera"); setTimeout(()=>{ el.classList.remove("on","fuera"); },450); };
+  el.addEventListener("click",quitar); setTimeout(quitar,1900); })();
 function bienvenida(nombre, alTerminar){ const el=$("#bienvenida");
   $("#bvSaludo").textContent=saludoHora()+","; $("#bvNombre").textContent=nombreBonito(nombre);
   el.classList.remove("fuera"); el.classList.add("on");
