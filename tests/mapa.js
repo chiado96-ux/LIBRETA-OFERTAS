@@ -63,4 +63,15 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     ok(/necesita conexión/.test(await p.textContent('#toast')) && !(await p.locator('#mapaOver.on').count()), `${w}px: sin conexión avisa y no abre`);
     await ctx.setOffline(false);
     ok(errs.length === 0, `${w}px: sin errores JS ${errs.join(' | ')}`); await ctx.close(); }
+  { // caso real: el primer candidato es de otro pueblo; debe elegir el del mismo código postal
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.route(/open-meteo|tile\./, r => r.abort());
+    await ctx.route(/nominatim\.openstreetmap\.org\/search/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify([
+      { lat: '41.8904', lon: '2.7180', address: { postcode: '17185', village: "Vilobí d'Onyar" } },
+      { lat: '41.9660', lon: '2.8091', address: { postcode: '17005', city: 'Girona' } }]) }));
+    const p = await ctx.newPage(); await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
+    await p.click('#users [data-u="JOSE"]'); for (const k of '5555') await p.click(`#pad button:text-is("${k}")`); await p.click('#bienvenida'); await p.waitForTimeout(300);
+    await p.evaluate(() => { ofertas.length = 0; ofertas.push(Object.assign(nuevaOferta(), { empresa: 'MAQUINARIA AGRICOL', calle: 'CTRA. STA. COLOMA', numero: '43', cp: '17005', poblacion: 'GIRONA', provincia: 'Girona' })); save(true); idx = 0; render(); });
+    await p.click('#btnMenu'); await p.click('#btnMapa'); await p.waitForFunction(() => !geoBusy && document.querySelectorAll('.leaflet-marker-icon').length === 1, null, { timeout: 10000 });
+    const g = await p.evaluate(() => Object.values(geoCache())[0]);
+    ok(g.lat === 41.966 && g.lon === 2.8091 && !g.aprox, `elige el candidato del mismo CP (${g.lat}, ${g.lon})`); await ctx.close(); }
   await b.close(); console.log(F ? F + ' FALLOS' : 'OK'); process.exit(F ? 1 : 0); })();

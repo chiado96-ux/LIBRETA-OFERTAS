@@ -578,7 +578,7 @@
       <button class="ghost" data-k="clear">Borrar</button><button>0</button><button class="ghost" data-k="back">⌫</button>
     </div>
     </div>
-    <div class="lfoot">v5.17</div>
+    <div class="lfoot">v5.18</div>
   </div>
 </div>
 <header>
@@ -1758,14 +1758,18 @@ function pintarPins(encuadrar){ if(!LMAP) return; capaPins.clearLayers(); const 
 async function geocodificarPendientes(){ if(geoBusy) return; geoBusy=1; const cache=geoCache();
   try{ for(const o of ofertas){ if(!$("#mapaOver").classList.contains("on")) break; if(o.geo&&o.geo.lat!=null) continue;
       const q=consultaDir(o); if(!q || (cache[o.id]&&cache[o.id].q===q)) continue;
-      let r=await buscarDir(q+", España"), aprox=false;
-      if(!r){ const q2=[[o.cp,o.poblacion].filter(Boolean).join(" "),o.provincia].filter(x=>(x||"").trim()).join(", "); if(q2){ await esperar(1100); r=await buscarDir(q2+", España"); aprox=true; } }
+      let r=await buscarDir(q+", España", o.cp), aprox=false;
+      if(!r){ const q2=[[o.cp,o.poblacion].filter(Boolean).join(" "),o.provincia].filter(x=>(x||"").trim()).join(", "); if(q2){ await esperar(1100); r=await buscarDir(q2+", España", ""); aprox=true; } }
       cache[o.id]= r? {q, lat:r.lat, lon:r.lon, aprox} : {q, lat:null, lon:null};
       geoGuardar(cache); pintarPins(false); if(ofertas.some(x=>!(x.geo&&x.geo.lat!=null) && consultaDir(x) && !(cache[x.id]&&cache[x.id].q===consultaDir(x)))) await esperar(1100); }      // OpenStreetMap pide como máximo 1 consulta por segundo
   } finally{ geoBusy=0; pintarPins(!mapTocado && !document.querySelector("#mapaClientes .leaflet-popup")); } }
 const esperar=ms=>new Promise(r=>setTimeout(r,ms));
-async function buscarDir(q){ try{ const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=es&accept-language=es&q="+encodeURIComponent(q),{cache:"no-store"});
-  if(!r.ok) return null; const d=await r.json(); return d&&d[0]? {lat:+(+d[0].lat).toFixed(6), lon:+(+d[0].lon).toFixed(6)} : null; }catch(e){ return null; } }
+// Pide varios candidatos y se queda con el del mismo código postal (evita confundir "Ctra. Sta. Coloma, Girona" con Santa Coloma de Farners)
+async function buscarDir(q, cp){ try{ const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&countrycodes=es&accept-language=es&q="+encodeURIComponent(q),{cache:"no-store"});
+  if(!r.ok) return null; const d=await r.json(); if(!Array.isArray(d)||!d.length) return null;
+  cp=(cp||"").replace(/\D/g,"");
+  const x = cp? (d.find(c=>((c.address&&c.address.postcode)||"").replace(/\D/g,"")===cp) || (d.length===1 && !(d[0].address&&d[0].address.postcode)? d[0] : null)) : d[0];
+  return x? {lat:+(+x.lat).toFixed(6), lon:+(+x.lon).toFixed(6)} : null; }catch(e){ return null; } }
 async function abrirMapa(){ if(navigator.onLine===false){ toast("El mapa necesita conexión a internet"); return; }
   close("#mMenu"); close("#mTodas"); const ov=$("#mapaOver"); ov.classList.add("on"); ov.setAttribute("aria-hidden","false");
   try{ await cargarLeaflet(); }catch(e){ ov.classList.remove("on"); toast("No se ha podido cargar el mapa"); return; }
