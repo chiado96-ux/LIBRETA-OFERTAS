@@ -86,6 +86,12 @@
   .tel textarea{flex:1}
   .tel a{width:44px;height:44px;flex:none;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center}
   .tel a.off{background:#d6dbd8;pointer-events:none}
+  .tel .addloc{width:52px;height:44px;flex:none;border:0;border-radius:10px;background:#1f5fbf;color:#fff;font-family:inherit;font-size:14px;font-weight:800;line-height:1;letter-spacing:.5px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .tel .addloc:active{filter:brightness(.9)}
+  .tel .addloc.busy{background:#9fb5d6;pointer-events:none}
+  .tel .addloc.busy::after{content:"";width:16px;height:16px;border:2.5px solid #fff;border-right-color:transparent;border-radius:50%;animation:giro .8s linear infinite}
+  .tel .addloc.busy span{display:none}
+  @keyframes giro{to{transform:rotate(360deg)}}
   .tel a svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .f input:focus,.f select:focus,.f textarea:focus,.cell input:focus,.cell select:focus{border-color:var(--accent);box-shadow:var(--focus);background:#fff}
   .c12{grid-column:span 12}.c8{grid-column:span 8}.c5{grid-column:span 5}.c3x{grid-column:span 3}
@@ -535,7 +541,7 @@
       <button class="ghost" data-k="clear">Borrar</button><button>0</button><button class="ghost" data-k="back">⌫</button>
     </div>
     </div>
-    <div class="lfoot">v5.7</div>
+    <div class="lfoot">v5.8</div>
   </div>
 </div>
 <header>
@@ -578,7 +584,7 @@
       <div class="f c6"><label for="contacto">Persona de contacto</label><textarea class="auto" rows="1" id="contacto" data-k="contacto" autocomplete="off"></textarea></div>
       <div class="f c6"><label for="scrapEmpresa">Scrap</label><div class="scrapbox"><label class="switch"><input type="checkbox" id="scrap" aria-label="Tiene scrap"><i></i></label><textarea class="auto" rows="1" id="scrapEmpresa" data-k="scrapEmpresa" placeholder="Empresa de scrap" autocapitalize="characters" autocomplete="off" disabled></textarea></div></div>
       <div class="c12 subt">Centro productor</div>
-      <div class="f c8"><label for="calle">Calle</label><div class="tel"><textarea class="auto" rows="1" id="calle" data-k="calle" autocomplete="off"></textarea><a id="mapa" class="off" href="#" target="_blank" rel="noopener" aria-label="Abrir el centro productor en Google Maps"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a></div></div>
+      <div class="f c8"><label for="calle">Calle</label><div class="tel"><textarea class="auto" rows="1" id="calle" data-k="calle" autocomplete="off"></textarea><a id="mapa" class="off" href="#" target="_blank" rel="noopener" aria-label="Abrir el centro productor en Google Maps"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.5"/></svg></a><button type="button" id="ubicar" class="addloc" aria-label="Rellenar con mi ubicación actual" title="Rellenar con mi ubicación actual">ADD</button></div></div>
       <div class="f c4"><label for="numero">Número</label><textarea class="auto" rows="1" id="numero" data-k="numero" autocomplete="off"></textarea></div>
       <div class="f c3"><label for="cp">Código postal</label><textarea class="auto" rows="1" id="cp" data-k="cp" inputmode="numeric" autocomplete="off"></textarea></div>
       <div class="f c6"><label for="poblacion">Población</label><textarea class="auto" rows="1" id="poblacion" data-k="poblacion" autocomplete="off"></textarea></div>
@@ -1078,7 +1084,7 @@ function urlMapa(calle,numero,cp,pob,prov){ const partes=[[calle,numero].filter(
   if(!partes.length || !((pob||"").trim()||(cp||"").trim())) return null;
   return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(partes.join(", ")+", España"); }
 function actualizarMapa(){ const o=ofertas[idx];
-  const u1=urlMapa(o.calle,o.numero,o.cp,o.poblacion,o.provincia); const a1=$("#mapa");
+  const u1=(o.geo&&o.geo.lat!=null)? "https://www.google.com/maps/search/?api=1&query="+o.geo.lat+","+o.geo.lon : urlMapa(o.calle,o.numero,o.cp,o.poblacion,o.provincia); const a1=$("#mapa");
   if(u1){ a1.href=u1; a1.classList.remove("off"); } else { a1.href="#"; a1.classList.add("off"); }
   const u2=urlMapa(o.calleF,o.numeroF,o.cpF,o.poblacionF,o.provinciaF); const a2=$("#mapaF");
   if(u2){ a2.href=u2; a2.classList.remove("off"); } else { a2.href="#"; a2.classList.add("off"); }
@@ -1095,6 +1101,35 @@ $("#mismaDir").addEventListener("change",e=>{ const o=ofertas[idx]; o.mismaDir=e
   touch(); renderDirFiscal(); actualizarMapa(); save();
   toast(o.mismaDir? "La dirección fiscal se completa sola con el centro productor" : "Dirección fiscal independiente");
 });
+/* ---------- ADD: rellenar el centro productor con la ubicación actual (GPS + OpenStreetMap) ---------- */
+function miPosicion(){ return new Promise((res,rej)=>{ if(!navigator.geolocation) return rej("nogeo");
+  navigator.geolocation.getCurrentPosition(p=>res(p.coords), e=>rej(e && e.code===1? "denegado" : "nogps"), {enableHighAccuracy:true, timeout:15000, maximumAge:0}); }); }
+async function direccionDe(lat,lon){
+  const url="https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=es&lat="+lat+"&lon="+lon;
+  const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),10000);
+  try{ const r=await fetch(url,{signal:ctl.signal,cache:"no-store"}); if(!r.ok) throw 0; return await r.json(); } finally{ clearTimeout(to); } }
+function camposDesde(d){ const a=(d&&d.address)||{};
+  return { calle: a.road||a.pedestrian||a.footway||a.path||a.industrial||a.square||a.neighbourhood||a.hamlet||"",
+    numero: a.house_number||"", cp: a.postcode||"",
+    poblacion: a.city||a.town||a.village||a.municipality||a.hamlet||"",
+    provincia: a.province||a.county||a.state_district||"" }; }
+$("#ubicar").addEventListener("click", async ()=>{ const b=$("#ubicar"); if(b.classList.contains("busy")) return;
+  if(navigator.onLine===false){ toast("Sin conexión: no se puede buscar la dirección"); return; }
+  const o=ofertas[idx];
+  if(CAMPOS_PROD.some(k=>(o[k]||"").trim()) && !confirm("¿Sustituir la dirección del centro productor por la de tu ubicación actual?")) return;
+  const ofertaId=o.id; b.classList.add("busy"); b.innerHTML="<span>ADD</span>";
+  try{
+    let c; try{ c=await miPosicion(); }catch(e){ toast(e==="denegado"? "Permite la ubicación para usar ADD (ajustes del navegador)" : "No se ha podido obtener tu ubicación"); return; }
+    let d; try{ d=await direccionDe(c.latitude.toFixed(6), c.longitude.toFixed(6)); }catch(e){ toast("No se ha podido buscar la dirección. Prueba de nuevo"); return; }
+    const v=camposDesde(d); if(!v.calle && !v.poblacion){ toast("No se ha encontrado una dirección aquí"); return; }
+    const of=ofertas.find(x=>x.id===ofertaId); if(!of) return;               // por si cambió de oferta mientras buscaba
+    CAMPOS_PROD.forEach(k=>{ of[k]=v[k]; });
+    of.geo={lat:+c.latitude.toFixed(6), lon:+c.longitude.toFixed(6)};
+    if(of===ofertas[idx]){ CAMPOS_PROD.forEach(k=>{ const el=document.getElementById(k); el.value=of[k]; ajustar(el); }); sincronizarFiscal(); actualizarMapa(); }
+    of.modificada=new Date().toISOString(); save();
+    const falta=!v.numero? " Falta el número: complétalo." : "";
+    toast((c.accuracy>80? "Dirección aproximada (±"+Math.round(c.accuracy)+" m). Revísala." : "Dirección añadida.")+falta);
+  } finally{ b.classList.remove("busy"); b.textContent="ADD"; } });
 const esAndroid=/android/i.test(navigator.userAgent);
 $("#mailto").addEventListener("click",e=>{ e.preventDefault(); if($("#mailto").classList.contains("off")) return; abrirMenuMail(); });
 function abrirMenuMail(){ const o=ofertas[idx]; const to=(o.email||"").trim(); const subj="Oferta gestión de residuos"+(o.empresa?" · "+o.empresa:""); const body="Hola"+(o.contacto?" "+o.contacto:"")+",\n\n";
@@ -1118,7 +1153,7 @@ $("#llamar").addEventListener("click",e=>{ if($("#llamar").classList.contains("o
 document.querySelectorAll("textarea.auto").forEach(el=>{ el.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); el.blur(); } }); el.addEventListener("input",()=>ajustar(el)); });
 document.querySelectorAll("[data-k]").forEach(el=>{
   el.addEventListener("input",()=>{ ofertas[idx][el.dataset.k]=el.value.replace(/\n/g," "); if(el.dataset.k==="nif"||el.dataset.k==="empresa") comprobarDuplicado();
-    if(el.dataset.k==="telefono") actualizarLlamar(); if(el.dataset.k==="email"||el.dataset.k==="empresa") actualizarMail(); if(CAMPOS_PROD.includes(el.dataset.k)) sincronizarFiscal();
+    if(el.dataset.k==="telefono") actualizarLlamar(); if(el.dataset.k==="email"||el.dataset.k==="empresa") actualizarMail(); if(CAMPOS_PROD.includes(el.dataset.k)){ delete ofertas[idx].geo; sincronizarFiscal(); }
     if(CAMPOS_PROD.includes(el.dataset.k)||CAMPOS_FISC.includes(el.dataset.k)) actualizarMapa(); touch(); if(el.dataset.k==="empresa") $("#title").textContent=el.value.trim()||"Nueva oferta"; save(); });
 });
 $("#alquiler").addEventListener("input",e=>{ ofertas[idx].alquiler=e.target.value; touch(); renderTotales(); save(); });

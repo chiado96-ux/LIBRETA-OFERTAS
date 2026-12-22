@@ -21,13 +21,13 @@ async function entrar(p, u = 'JOSE', pin = '5555') {
 async function nueva(b, opts = {}) {
   const ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1100, height: 950 }, ...opts });
   const p = await ctx.newPage(); const errs = [];
-  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/open-meteo/.test((m.location() || {}).url || '')) errs.push(m.text()); });
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/open-meteo|nominatim/.test((m.location() || {}).url || '')) errs.push(m.text()); });
   await p.goto(URL); return { ctx, p, errs };
 }
 
 (async () => {
   const b0 = await chromium.launch();
-  const b = { newContext: async o => { const c = await b0.newContext(o); await c.route(/open-meteo/, r => r.abort()); return c; }, close: () => b0.close() };
+  const b = { newContext: async o => { const c = await b0.newContext(o); await c.route(/open-meteo|nominatim/, r => r.abort()); return c; }, close: () => b0.close() };
 
   console.log('— Bienvenida al entrar');
   const meteo = (t, code, prob = 0, extra = {}) => ({ current: { temperature_2m: t, weather_code: code, precipitation: 0, wind_gusts_10m: 10, ...extra },
@@ -57,6 +57,62 @@ async function nueva(b, opts = {}) {
     await p.reload(); await p.waitForTimeout(400);
     ok(!(await p.locator('#bienvenida').isVisible()), `${vp.width}px: al recargar (sesión abierta) no vuelve a salir`);
     ok(errs.length === 0, `${vp.width}px: sin errores JS ${errs.join(' | ')}`); await ctx.close(); }
+
+  console.log('— Botón ADD (ubicación actual → centro productor)');
+  { const osm = (addr) => JSON.stringify({ address: addr });
+    const CTA = { road: 'Carretera de Santa Coloma', house_number: '43', postcode: '17005', city: 'Girona', province: 'Girona', state: 'Cataluña' };
+    for (const w of [320, 390, 1100]) {
+      const { ctx, p, errs } = await nueva(b, { viewport: { width: w, height: 900 }, geolocation: { latitude: 41.9706, longitude: 2.8045, accuracy: 12 }, permissions: ['geolocation'] });
+      let url = ''; await ctx.route(/nominatim/, r => { url = r.request().url(); r.fulfill({ contentType: 'application/json', body: osm(CTA) }); });
+      await entrar(p);
+      const fila = await p.$eval('#calle', el => { const t = el.closest('.tel'), r = t.getBoundingClientRect(); return { r: r.right, vw: innerWidth, ta: el.getBoundingClientRect().width, b: document.querySelector('#ubicar').getBoundingClientRect() }; });
+      ok(fila.r <= fila.vw && fila.ta >= 120 && fila.b.width >= 44 && fila.b.height >= 44, `${w}px: botón ADD visible junto a Maps sin desbordar (calle ${Math.round(fila.ta)}px)`);
+      await p.click('#ubicar'); await p.waitForFunction(() => document.querySelector('#poblacion').value === 'Girona', null, { timeout: 5000 });
+      const v = await p.evaluate(() => ['calle', 'numero', 'cp', 'poblacion', 'provincia'].map(k => document.getElementById(k).value));
+      ok(v.join('|') === 'Carretera de Santa Coloma|43|17005|Girona|Girona', `${w}px: rellena calle, número, CP, población y provincia (${v.join(' / ')})`);
+      ok(/lat=41\.9706/.test(url) && /lon=2\.8045/.test(url) && /accept-language=es/.test(url), `${w}px: consulta con la posición del GPS`);
+      const href = await p.getAttribute('#mapa', 'href');
+      ok(/query=41\.9706,2\.8045/.test(href), `${w}px: Maps abre el punto exacto del GPS`);
+      if (w === 390) {
+        await p.screenshot({ path: '/tmp/add-390.png', clip: { x: 0, y: (await p.$eval('#calle', e => e.getBoundingClientRect().top + scrollY)) - 60, width: 390, height: 260 } });
+        // guardado de verdad
+        const g = await p.evaluate(() => { save(true); const d = JSON.parse(localStorage.getItem('libreta_ofertas_v1_JOSE')); const o = (d.ofertas || d)[0]; return [o.calle, o.cp, o.geo && o.geo.lat]; });
+        ok(g[0] === 'Carretera de Santa Coloma' && g[1] === '17005' && g[2] === 41.9706, 'queda guardado en la libreta');
+        // si se edita a mano, Maps vuelve a usar la dirección escrita
+        await p.fill('#numero', '45'); await p.dispatchEvent('#numero', 'input');
+        ok(/Santa%20Coloma%2045/.test(await p.getAttribute('#mapa', 'href')), 'al editar a mano, Maps usa la dirección escrita');
+        // con datos: pregunta antes de sustituir
+        await ctx.unroute(/nominatim/); await ctx.route(/nominatim/, r => r.fulfill({ contentType: 'application/json', body: osm({ road: 'Polígon Mas Xirgu', postcode: '17005', city: 'Girona', province: 'Girona' }) }));
+        let preg = ''; p.once('dialog', d => { preg = d.message(); d.dismiss(); });
+        await p.click('#ubicar'); await p.waitForTimeout(600);
+        ok(/Sustituir/.test(preg) && (await p.inputValue('#calle')) === 'Carretera de Santa Coloma', 'con dirección ya escrita pregunta, y si dices que no, no toca nada');
+        p.once('dialog', d => d.accept());
+        await p.click('#ubicar'); await p.waitForFunction(() => document.querySelector('#calle').value === 'Polígon Mas Xirgu');
+        const t = await p.textContent('#toast');
+        ok((await p.inputValue('#numero')) === '' && /Falta el número/.test(t), `sin número en el mapa: lo deja vacío y avisa ("${t}")`);
+        // misma dirección fiscal → se copia
+        await p.check('#mismaDir'); p.once('dialog', d => d.accept());
+        await ctx.unroute(/nominatim/); await ctx.route(/nominatim/, r => r.fulfill({ contentType: 'application/json', body: osm(CTA) }));
+        await p.click('#ubicar'); await p.waitForFunction(() => document.querySelector('#calle').value === 'Carretera de Santa Coloma');
+        ok((await p.evaluate(() => { save(true); const d = JSON.parse(localStorage.getItem('libreta_ofertas_v1_JOSE')); const o = (d.ofertas || d)[0]; return o.calleF + '|' + o.cpF; })) === 'Carretera de Santa Coloma|17005', 'con "misma dirección", la fiscal se copia también');
+      }
+      ok(errs.length === 0, `${w}px: sin errores JS ${errs.join(' | ')}`); await ctx.close(); }
+    // permiso denegado
+    { const { ctx, p, errs } = await nueva(b); await entrar(p);
+      await p.evaluate(() => { navigator.geolocation.getCurrentPosition = (ok, ko) => setTimeout(() => ko({ code: 1 }), 50); });
+      await p.click('#ubicar'); await p.waitForTimeout(400);
+      ok(/Permite la ubicación/.test(await p.textContent('#toast')) && (await p.inputValue('#calle')) === '', 'ubicación denegada: avisa y no rellena nada');
+      await p.evaluate(() => { navigator.geolocation.getCurrentPosition = (ok) => setTimeout(() => ok({ coords: { latitude: 41.97, longitude: 2.80, accuracy: 300 } }), 50); });
+      await ctx.route(/nominatim/, r => r.fulfill({ status: 500, body: '' }));
+      await p.click('#ubicar'); await p.waitForTimeout(600);
+      ok(/No se ha podido buscar/.test(await p.textContent('#toast')) && !(await p.locator('#ubicar.busy').count()), 'servicio de mapas caído: avisa y el botón se recupera');
+      await ctx.setOffline(true); await p.click('#ubicar'); await p.waitForTimeout(300);
+      ok(/Sin conexión/.test(await p.textContent('#toast')), 'sin conexión: avisa');
+      await ctx.setOffline(false);
+      await ctx.unroute(/nominatim/); await ctx.route(/nominatim/, r => r.fulfill({ contentType: 'application/json', body: osm(CTA) }));
+      await p.click('#ubicar'); await p.waitForFunction(() => document.querySelector('#calle').value !== '');
+      ok(/aproximada \(±300 m\)/.test(await p.textContent('#toast')), 'GPS poco preciso: avisa de revisar la dirección');
+      ok(errs.filter(e => !/nominatim|500/.test(e)).length === 0, 'sin errores JS'); await ctx.close(); } }
 
   console.log('— Frases según el tiempo');
   { const casos = [
